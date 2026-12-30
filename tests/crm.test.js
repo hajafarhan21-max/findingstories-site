@@ -57,8 +57,13 @@ test('migration is additive, idempotent and includes every workflow field', asyn
 
 test('update API requires auth and same-origin checks before parameterized updates', async () => {
   const source = await readFile('api/admin/leads/update.js', 'utf8');
-  assert.ok(source.indexOf('isAdmin(req)') < source.indexOf('ensureSchema()'));
-  assert.ok(source.indexOf('isSameOrigin(req)') < source.indexOf('ensureSchema()'));
+  const connect = source.indexOf('const sql = database()');
+  for (const guard of ['isAdmin(req)', 'isSameOrigin(req)', 'leadUpdateSchema.safeParse']) {
+    assert.ok(source.indexOf(guard) >= 0 && source.indexOf(guard) < connect);
+  }
+  assert.doesNotMatch(source, /ensureSchema/);
+  assert.ok(source.indexOf('await authenticate(req,sql)') > connect &&
+    source.indexOf('await authenticate(req,sql)') < source.indexOf('sql.transaction('));
   assert.match(source, /leadUpdateSchema\.safeParse/);
   assert.doesNotMatch(source, /\$\{[^}]+\}.*(?:SELECT|UPDATE)|(?:SELECT|UPDATE).*\+\s*value/);
 });

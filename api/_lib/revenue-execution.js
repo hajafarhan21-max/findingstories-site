@@ -1,5 +1,5 @@
 export const ACTION_TYPES = ['whatsapp', 'email', 'call', 'follow_up', 'meeting', 'site_visit'];
-export const TERMINAL_LEAD_STATUSES = new Set(['booked', 'lost']);
+export const TERMINAL_LEAD_STATUSES = new Set(['booked', 'converted', 'lost']);
 const day = 864e5;
 
 export function defaultEmailDraft(lead, recommendation) {

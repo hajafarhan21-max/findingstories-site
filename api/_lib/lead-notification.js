@@ -83,6 +83,7 @@ export function leadNotification({ saved, lead, project }) {
 }
 
 export async function sendLeadNotification({ saved, lead, project, env = process.env, createTransport = nodemailer.createTransport }) {
+  if (env.VERCEL_ENV === 'preview') return { skipped: true };
   const user = env.GMAIL_SMTP_USER?.trim();
   const pass = env.GMAIL_SMTP_APP_PASSWORD?.trim();
   const to = env.LEAD_NOTIFICATION_TO?.trim() || DEFAULT_NOTIFICATION_TO;

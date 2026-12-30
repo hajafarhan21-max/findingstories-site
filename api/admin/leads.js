@@ -1,6 +1,7 @@
+import workflow from '../_lib/crm/workflow.js';
 import revenueHandler from '../_lib/revenue-route.js';
 import revenueOperationsSnapshot from '../_lib/revenue-operations-snapshot.js';
-import { isAdmin } from '../_lib/auth.js';
+import { authenticate, isAdmin } from '../_lib/auth.js';
 import { database } from '../_lib/db.js';
 import { json, method } from '../_lib/http.js';
 import crmMe from '../_lib/crm/me.js';
@@ -11,7 +12,7 @@ import crmLaunch from '../_lib/crm/launch.js';
 import crmCampaigns from '../_lib/crm/campaigns.js';
 
 export default async function handler(req, res) {
-  const crmRoutes={me:crmMe,leads:crmLeads,tasks:crmTasks,opportunities:crmOpportunities,launch:crmLaunch,campaigns:crmCampaigns};
+  const crmRoutes={workflow,me:crmMe,leads:crmLeads,tasks:crmTasks,opportunities:crmOpportunities,launch:crmLaunch,campaigns:crmCampaigns};
   if(req.query?.crm&&crmRoutes[req.query.crm])return crmRoutes[req.query.crm](req,res);
   if (req.query?.view === 'revenue') return revenueHandler(req, res);
   if (req.query?.view === 'revenue-operations') return revenueOperationsSnapshot(req, res);
@@ -19,6 +20,8 @@ export default async function handler(req, res) {
   if (!isAdmin(req)) return json(res, 401, { error: 'Authentication required.' });
   try {
     const sql = database();
+    const user=await authenticate(req,sql);
+    if(!['ADMIN','SUPER_ADMIN'].includes(user?.role)) return json(res,401,{error:'Authentication required.'});
     const [leads, counts] = await Promise.all([
       sql`SELECT id, name, phone, email, source, budget, requirement_summary, lead_score, temperature,
           qualification_summary, next_action, suggested_follow_up_date, captured_at, qualification_status,
@@ -30,6 +33,14 @@ export default async function handler(req, res) {
           COUNT(*) FILTER (WHERE temperature='Hot' AND qualification_status='completed')::int hot,
           COUNT(*) FILTER (WHERE temperature='Warm' AND qualification_status='completed')::int warm,
           COUNT(*) FILTER (WHERE temperature='Cold' AND qualification_status='completed')::int cold,
+          COUNT(*) FILTER (WHERE (next_follow_up_at AT TIME ZONE 'Asia/Dubai')::date=(now() AT TIME ZONE 'Asia/Dubai')::date)::int today,
+          COUNT(*) FILTER (WHERE next_follow_up_at<now())::int overdue,
+          COUNT(*) FILTER (WHERE status='meeting_scheduled')::int meetings,
+          COUNT(*) FILTER (WHERE status='site_visit_scheduled')::int visits,
+          COUNT(*) FILTER (WHERE status='negotiation')::int negotiations,
+          COUNT(*) FILTER (WHERE status='booked')::int booked,
+          COUNT(*) FILTER (WHERE status='converted')::int won,
+          COUNT(*) FILTER (WHERE status='lost')::int lost,
           COUNT(*) FILTER (WHERE qualification_status IN ('pending','processing'))::int processing
           FROM leads WHERE is_test=FALSE`
     ]);
