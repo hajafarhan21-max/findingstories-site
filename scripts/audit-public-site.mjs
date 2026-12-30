@@ -6,7 +6,7 @@ const root='dist';
 if(!existsSync(root))throw new Error('dist/ is missing. Run npm run build before the public-site audit.');
 const config=JSON.parse(await readFile('vercel.json','utf8'));
 const rewrites=new Map(config.rewrites.map(({source,destination})=>[source,destination]));
-const editorial=['/market-intelligence','/insights/videos','/learn/where-to-invest','/learn/why-invest','/learn/how-to-invest','/unsubscribe','/resale','/rent','/commercial','/new-launches','/pre-launch','/recently-launched','/under-construction','/ready-properties','/completed'];
+const editorial=['/market-intelligence','/insights/videos','/learn/where-to-invest','/learn/why-invest','/learn/how-to-invest','/unsubscribe','/privacy','/resale','/rent','/commercial','/new-launches','/pre-launch','/recently-launched','/under-construction','/ready-properties','/completed'];
 const routes=[...new Set(['/',...PLATFORM_ROUTES,...editorial,...PUBLISHED_PROJECTS.flatMap(p=>[p.path,`/projects/${p.slug}`])])].sort();
 const strip=s=>s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ').replace(/\s+/g,' ').trim();
 const attr=(html,name)=>html.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)<\\/${name}>`,'i'))?.[1]?.replace(/<[^>]+>/g,'').trim()||'';
