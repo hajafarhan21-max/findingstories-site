@@ -5,7 +5,7 @@
       "restorationSource": "e24bf57",
       "approvedLineage": "Florence bespoke implementation immediately before PR #106 generic project renderer",
       "files": {
-        "api/_lib/azizi-florence.js": "bfb0e94efd6ba81d041b72340eb4a01f8d4755e62964f7d34d56162cb9fc9d73",
+        "api/_lib/azizi-florence.js": "8a05e8da82658faedb13348ec0e371a7997c57ca98ac408c7da1e63f3b94a303",
         "api/_lib/azizi-florence-page.js": "1903a4d690b6ddb3baf66a87e783b90e623891d49bcbc711e8c4210e9b2e7b6e",
         "public/azizi-florence.css": "78c34f2dfe19e1313497c2ae7e719579735ac3a1520e7e2acad98680cc36b4d1",
         "public/azizi-florence.js": "c3782a2a146897b4cf5d026ef016ea090b429312a3e855b5f2783f96f816b4f6",
@@ -21,7 +21,7 @@
         "public/assets/azizi-florence/residence-5br-villa.webp": "2908bf6fd44b4403fdf388a2ab388fb3ed399808c2bd7fae8c8952a6be66fb22",
         "public/assets/azizi-florence/residence-6br-villa.webp": "7b1b9a52cf9dafc1fc7d9342d09ff2853600e6460aa1c9dfe23d1bf08f30101e"
       },
-      "renderedOutputSha256": "1525ad6acedc566c28cffd12fbe205514709c8b1cb864eb052ed62f24434a78f",
+      "renderedOutputSha256": "025bfd12b8cd4682e88656448c26b17d8d6140dd4ff6467c71aa7e016de3aec2",
       "visualContract": {
         "sourceCommit": "e24bf57",
         "requiredCss": [
