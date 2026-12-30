@@ -1,3 +1,4 @@
+import { showSales } from './sales.js';
 import { filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from './crm-utils.js';
 import { createAdminLogin } from './admin-login.js';
 import { canDeleteLeads, canUseLeadSelection, selectedListedIds, selectionForRoute, toggleAllListed } from './crm-lead-selection.js';
@@ -39,7 +40,7 @@ const statusLabel = value => String(value).replaceAll('_', ' ').replace(/^./, ch
 const whatsappUrl = phone => `https://wa.me/${String(phone || '').replace(/\D/g, '')}`;
 
 function controls(lead) {
-  const statuses = ['new','contacted','qualified','meeting_scheduled','site_visit_scheduled','booked','lost'];
+  const statuses = ['new','contacted','qualified','meeting_scheduled','site_visit_scheduled','negotiation','converted','booked','lost'];
   return `<div class="edit-grid">
     <label>Status<select data-field="status">${statuses.map(value => `<option value="${value}" ${lead.status === value ? 'selected' : ''}>${statusLabel(value)}</option>`).join('')}</select></label>
     <label>Assigned agent<input data-field="assigned_to" maxlength="100" value="${escapeHtml(lead.assigned_to)}" placeholder="Agent name"></label>
@@ -70,7 +71,13 @@ function resetLeadSelectionForRoute(route) {
 }
 
 function handleCrmRouteChange() {
+  if(crm.classList.contains('scoped-sales')&&!['#pipeline','#calendar','#tasks'].includes(location.hash)){location.hash='pipeline';return;}
+  const previous=crm.dataset.activeRoute;
   const route=applyCrmRoute(crm,location.hash,currentRole);
+  if(['pipeline','calendar','tasks'].includes(previous)&&['dashboard','leads'].includes(route)){
+    void load().catch(()=>window.alert('Could not refresh CRM data.'));
+  }
+  void showSales(route,escapeHtml);
   resetLeadSelectionForRoute(route);
   render();
 }
@@ -366,16 +373,30 @@ for (const control of document.querySelectorAll('.filters input, .filters select
 async function load() {
   clearTimeout(refreshTimer);
   const response = await fetch('/api/admin/leads');
-  if (response.status === 401) { login.classList.remove('hidden'); crm.classList.add('hidden'); return; }
+  if (response.status === 401) {
+    const me=await fetch('/api/admin/leads?crm=me');
+    if(me.ok){
+      currentRole=(await me.json()).user.role;
+      crm.classList.add('scoped-sales');
+      login.classList.add('hidden'); crm.classList.remove('hidden');
+      if(!['#pipeline','#calendar','#tasks'].includes(location.hash)) location.hash='pipeline';
+      else handleCrmRouteChange();
+      return;
+    }
+    login.classList.remove('hidden'); crm.classList.add('hidden'); return; }
   const data = await response.json();
   if (!response.ok) { errorBox.textContent = data.error; return; }
   const identityResponse=await fetch('/api/admin/leads?crm=me');
   currentRole=identityResponse.ok?(await identityResponse.json()).user.role:null;
   const route=applyCrmRoute(crm,location.hash,currentRole);
+  void showSales(route,escapeHtml);
   resetLeadSelectionForRoute(route);
   leads = data.leads; login.classList.add('hidden'); crm.classList.remove('hidden');
-  const labels = [['total','Total leads'],['new','New leads'],['hot','Hot leads'],['warm','Warm leads'],['cold','Cold leads'],['processing','Processing']];
+  const labels = [['total','Total leads'],['new','New leads'],['hot','Hot leads'],['warm','Warm leads'],['cold','Cold leads'],['processing','Processing'],
+    ['today','Follow-ups today'],['overdue','Overdue follow-ups'],['meetings','Meetings scheduled'],['visits','Site visits scheduled'],
+    ['negotiations','Negotiations'],['booked','Booked'],['won','Closed won'],['lost','Lost']];
   document.querySelector('#stats').innerHTML = labels.map(([key,label]) => `<div class="stat"><b>${Number(data.counts[key])}</b><span>${label}</span></div>`).join('');
+  if(data.counts.total)document.querySelector('#stats').innerHTML+=`<div class="stat"><b>${(100*data.counts.won/data.counts.total).toFixed(1)}%</b><span>Closed won / all leads</span></div>`;
   const agent = document.querySelector('#agent'); const selected = agent.value;
   agent.innerHTML = '<option value="">All agents</option>' + [...new Set(leads.map(lead => lead.assigned_to).filter(Boolean))].sort().map(value => `<option>${escapeHtml(value)}</option>`).join(''); agent.value = selected;
   render();
