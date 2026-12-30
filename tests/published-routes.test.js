@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
 import {AREAS,PUBLISHED_PROJECTS} from '../platform/catalog.js';
 
 const config=JSON.parse(await readFile('vercel.json','utf8'));
@@ -25,4 +25,9 @@ test('project guides only link to area guides that exist',async()=>{
   const generator=await readFile('scripts/generate-platform.mjs','utf8');
   assert.doesNotMatch(generator,/\/areas\/\$\{p\.areaSlug\}/);
   assert.ok(AREAS.some(area=>area.slug==='abu-dhabi'));
+});
+
+test('every page loads the shared client as a module, because it uses imports',async()=>{
+  for(const name of (await readdir('public')).filter(file=>file.endsWith('.html')))
+    for(const [tag] of (await readFile(`public/${name}`,'utf8')).matchAll(/<script[^>]*src="\/platform\.js"[^>]*>/g))assert.match(tag,/type="module"/,name);
 });
