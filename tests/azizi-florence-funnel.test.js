@@ -67,3 +67,9 @@ test('audited Florence static assets populate production slots',()=>{const asset
 test('Florence base64 sources decode and materialize as genuine full-resolution images',async()=>{for(const asset of MATERIALIZED_ASSETS){const image=decodeImageBase64(await readFile(asset.source,'utf8'),asset.source,asset.format);assert.ok(image.length>100_000);const decoded=await sharp(image).raw().toBuffer({resolveWithObject:true});assert.ok(decoded.info.width>0);assert.ok(decoded.info.height>0);assert.equal(decoded.data.length,decoded.info.width*decoded.info.height*decoded.info.channels);if(asset.format==='png'){const official=await readFile('assets-source/azizi-florence/Florence-location-map-page10-HD.png');assert.equal(createHash('sha256').update(image).digest('hex'),createHash('sha256').update(official).digest('hex'));assert.deepEqual([decoded.info.width,decoded.info.height],[3119,2126]);}await rm(asset.output,{force:true});}await execFileAsync(process.execPath,['scripts/materialize-florence-assets.mjs']);for(const asset of MATERIALIZED_ASSETS)await access(asset.output);});
 
 test('Florence location map renders the accessible full-screen interaction controls',()=>{const html=renderAziziFlorence({project,campaign,units:[unit],sources:[]});for(const marker of ['data-map-open','data-map-viewer','data-map-zoom-in','data-map-zoom-out','data-map-fit','data-map-close'])assert.match(html,new RegExp(marker));assert.match(html,/aria-modal="true"/);assert.match(html,/location-map\.png/);});
+
+test('unit prices are labelled as launch prices, not current starting prices',()=>{
+  const html=renderAziziFlorence({project,campaign,units:[unit],sources:[]});
+  assert.match(html,/<dt>Launch price from<\/dt><dd>AED[^<]*1,234,567/);
+  assert.doesNotMatch(html,/<dt>Starting from<\/dt>/);
+});
