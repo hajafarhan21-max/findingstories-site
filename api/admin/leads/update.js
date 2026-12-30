@@ -3,7 +3,7 @@ import inventoryActivationHandler from '../../_lib/inventory-activation-route.js
 import projectIngestionHandler from '../../_lib/project-ingestion-route.js';
 import projectSourceUploadHandler from '../../_lib/project-source-upload-route.js';
 import { authenticate, isAdmin, isSameOrigin } from '../../_lib/auth.js';
-import { database, ensureSchema } from '../../_lib/db.js';
+import { database } from '../../_lib/db.js';
 import { json, method, parseJson } from '../../_lib/http.js';
 import { leadUpdateSchema } from '../../_lib/validation.js';
 
@@ -18,7 +18,6 @@ export default async function handler(req, res) {
   const parsed = leadUpdateSchema.safeParse(parseJson(req));
   if (!parsed.success) return json(res, 400, { error: 'Invalid lead update.', details: parsed.error.flatten().fieldErrors });
   try {
-    await ensureSchema();
     const sql = database();
     const user=await authenticate(req,sql);
     if(!['ADMIN','SUPER_ADMIN'].includes(user?.role)) return json(res,401,{error:'Authentication required.'});

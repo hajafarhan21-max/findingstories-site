@@ -89,3 +89,25 @@ test('Dubai midnight, leap month, Monday week and telephone normalization', () =
 test('advisor visibility never expands to a reporting tree', async () => {
   assert.deepEqual(await visibleUserIds(null, { role: 'PROPERTY_ADVISOR', id: 'a' }), ['a']);
 });
+
+import { databaseUrl } from '../api/_lib/db.js';
+test('Vercel previews reject production fallback and equivalent pooled endpoints', () => {
+  const env = { VERCEL_ENV: 'preview', PRODUCTION_DATABASE_URL: 'postgres://user@ep-main.neon.tech/db' };
+  for (const DATABASE_URL of [undefined, ' ', env.PRODUCTION_DATABASE_URL, 'postgres://qa@EP-MAIN-pooler.neon.tech/other']) {
+    assert.throws(() => databaseUrl({ ...env, DATABASE_URL }), /Preview database/);
+  }
+  const isolated = 'postgres://qa@ep-separate.neon.tech/db';
+  assert.equal(databaseUrl({ ...env, DATABASE_URL: isolated }), isolated);
+  assert.equal(databaseUrl({ ...env, VERCEL_ENV: 'production' }), env.PRODUCTION_DATABASE_URL);
+});
+
+import { sendLeadNotification } from '../api/_lib/lead-notification.js';
+test('acceptance requires the scoped user and database and suppresses email', async () => {
+  const env = { VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feature/phase-2b-workflow',
+    DATABASE_URL: 'postgres://fs_pr143_app@ep-fixture.neon.tech/fs_pr143_acceptance' };
+  assert.equal(databaseUrl(env), env.DATABASE_URL);
+  for (const DATABASE_URL of [env.DATABASE_URL.replace('fs_pr143_app','owner'), env.DATABASE_URL.replace('fs_pr143_acceptance','neondb'), env.DATABASE_URL+'?options=other']) {
+    assert.throws(() => databaseUrl({ ...env, DATABASE_URL }));
+  }
+  assert.deepEqual(await sendLeadNotification({env, createTransport: () => assert.fail()}), {skipped:true});
+});
