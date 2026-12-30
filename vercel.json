@@ -590,6 +590,42 @@
       "destination": "/projects-olfah.html"
     },
     {
+      "source": "/projects/dwtn-residences",
+      "destination": "/projects-dwtn-residences.html"
+    },
+    {
+      "source": "/projects/eleve",
+      "destination": "/projects-eleve.html"
+    },
+    {
+      "source": "/projects/rosalia-residences",
+      "destination": "/projects-rosalia-residences.html"
+    },
+    {
+      "source": "/projects/aya-beachfront-residences",
+      "destination": "/projects-aya-beachfront-residences.html"
+    },
+    {
+      "source": "/projects/rivage-by-deyaar",
+      "destination": "/projects-rivage-by-deyaar.html"
+    },
+    {
+      "source": "/projects/jannat-midtown",
+      "destination": "/projects-jannat-midtown.html"
+    },
+    {
+      "source": "/projects/park-five",
+      "destination": "/projects-park-five.html"
+    },
+    {
+      "source": "/projects/the-wilds-residences",
+      "destination": "/projects-the-wilds-residences.html"
+    },
+    {
+      "source": "/projects/inaura-downtown",
+      "destination": "/projects-inaura-downtown.html"
+    },
+    {
       "source": "/projects/:path*",
       "destination": "/api/acquisition?route=page&path=projects/:path*"
     }
