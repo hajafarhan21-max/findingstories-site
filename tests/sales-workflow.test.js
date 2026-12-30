@@ -111,3 +111,13 @@ test('acceptance requires the scoped user and database and suppresses email', as
   }
   assert.deepEqual(await sendLeadNotification({env, createTransport: () => assert.fail()}), {skipped:true});
 });
+
+import { isEligibleForRevenueAnalysis } from '../api/_lib/revenue-agent.js';
+import { recommendationEscalations } from '../api/_lib/revenue-execution.js';
+import { matchProperties } from '../api/_lib/property-matching.js';
+test('closed won leaves follow-up, recommendation and property queues', () => {
+  const won = { status:'converted', consent:true, next_follow_up_at:'2020-01-01' };
+  assert.equal(isEligibleForRevenueAnalysis(won), false);
+  assert.deepEqual(recommendationEscalations(won), []);
+  assert.deepEqual(matchProperties(won, [{status:'active'}]).matches, []);
+});

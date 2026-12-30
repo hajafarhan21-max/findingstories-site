@@ -160,26 +160,28 @@ export default async function workflow(req, res) {
     ORDER BY occurred_at DESC LIMIT 200`;
       return json(res, 200, { history });
     }
-    const leads =
-      await sql`SELECT id,name,phone,budget,temperature,lead_score,property_type,preferred_areas,owner_id,assigned_to,status,
+    const permissions = await sql`SELECT resource,action FROM crm_role_permissions
+      WHERE role=${identity.role} AND resource IN ('tasks','leads')`;
+    const granted = (resource,action) => permissions.some(p => p.resource === resource && p.action === action);
+    const [leads,users,tasks] = await Promise.all([
+      sql`SELECT id,name,phone,budget,temperature,lead_score,property_type,preferred_areas,owner_id,assigned_to,status,
    next_follow_up_at,meeting_at,site_visit_at,created_at,
-   (SELECT priority FROM crm_follow_priorities p WHERE p.temperature=leads.temperature) AS follow_priority FROM leads WHERE NOT is_test AND (${all} OR owner_id=ANY(${scope}::uuid[])) ORDER BY created_at DESC LIMIT 501`;
-    const users =
-      await sql`SELECT id,display_name FROM crm_users WHERE active AND (${all} OR id=ANY(${scope}::uuid[])) ORDER BY display_name`;
-    const tasks = (await can('tasks', 'view'))
-      ? await sql`SELECT t.* FROM crm_tasks t JOIN leads l ON l.id=t.lead_id
+   (SELECT priority FROM crm_follow_priorities p WHERE p.temperature=leads.temperature) AS follow_priority FROM leads WHERE NOT is_test AND (${all} OR owner_id=ANY(${scope}::uuid[])) ORDER BY created_at DESC LIMIT 501`,
+      sql`SELECT id,display_name FROM crm_users WHERE active AND (${all} OR id=ANY(${scope}::uuid[])) ORDER BY display_name`,
+      granted('tasks', 'view') ? sql`SELECT t.* FROM crm_tasks t JOIN leads l ON l.id=t.lead_id
    WHERE NOT t.is_test AND NOT l.is_test AND t.opportunity_id IS NULL AND t.cancelled_at IS NULL AND NOT t.automatic
    AND (${all} OR (l.owner_id=ANY(${scope}::uuid[]) AND t.assignee_id=ANY(${scope}::uuid[]))) ORDER BY due_at LIMIT 1001`
-      : [];
+      : []
+    ]);
     json(res, 200, {
       leads: leads.slice(0, 500),
       tasks: tasks.slice(0, 1000),
       users,
       limited: leads.length > 500 || tasks.length > 1000,
-      edit: await can('leads', 'edit'),
-      assign: await can('leads', 'assign'),
-      create: await can('tasks', 'create'),
-      modify: await can('tasks', 'edit'),
+      edit: granted('leads', 'edit'),
+      assign: granted('leads', 'assign'),
+      create: granted('tasks', 'create'),
+      modify: granted('tasks', 'edit'),
     });
   } catch {
     return json(res, 500, { error: 'Workflow unavailable. Check CRM migration 022.' });

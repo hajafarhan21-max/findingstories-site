@@ -3,7 +3,7 @@ import { Agent, run } from '@openai/agents';
 import { z } from 'zod';
 
 export const REVENUE_AGENT_VERSION = 'lead-advisor-v1';
-const terminalStatuses = new Set(['booked', 'lost']);
+const terminalStatuses = new Set(['booked', 'converted', 'lost']);
 export const recommendationSchema = z.object({
   priority: z.enum(['HOT', 'WARM', 'NURTURE', 'LOW']), score: z.number().int().min(0).max(100),
   score_reason: z.string().min(1).max(800), next_action: z.string().min(1).max(500), follow_up_timing: z.string().min(1).max(200),
