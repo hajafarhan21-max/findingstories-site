@@ -27,7 +27,9 @@ export default async function handler(req, res) {
           qualification_summary, next_action, suggested_follow_up_date, captured_at, qualification_status,
           qualification_source, status, assigned_to, agent_notes, last_contacted_at, next_follow_up_at,
           meeting_at, site_visit_at, lost_reason, updated_at, preferred_areas, property_type,
-          bedrooms, purpose, purchase_timeline, attributed_revenue, revenue_currency
+          bedrooms, purpose, purchase_timeline, attributed_revenue, revenue_currency,
+          acquisition_project, conversion_type, additional_requirements, preferred_contact_method,
+          medium, utm_source, utm_medium, utm_campaign, utm_content, utm_term
           FROM leads WHERE is_test=FALSE ORDER BY captured_at DESC LIMIT 500`,
       sql`SELECT COUNT(*)::int total, COUNT(*) FILTER (WHERE status='new')::int new,
           COUNT(*) FILTER (WHERE temperature='Hot' AND qualification_status='completed')::int hot,
