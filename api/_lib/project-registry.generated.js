@@ -21,7 +21,7 @@ export const PUBLIC_PROJECTS=Object.freeze([
       "3 and 4 bedroom townhouses",
       "4, 5 and 6 bedroom villas"
     ],
-    "launch_status": "Pre-launch information subject to developer confirmation",
+    "launch_status": "Launched / off-plan",
     "hero_image": "/assets/azizi-florence/hero.webp",
     "hero_alt": "Azizi Florence townhouse and villa community exterior",
     "faq": [
