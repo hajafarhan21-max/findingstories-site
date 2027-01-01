@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import sharp from 'sharp';
 import {PROJECT_MEDIA} from '../platform/project-media.js';
+import {PUBLISHED_PROJECTS} from '../platform/catalog.js';
 
 export const RESPONSIVE_WIDTHS=Object.freeze([480,960,1280,1600]);
 
@@ -26,7 +27,20 @@ export async function materializeProjectMedia(root=process.cwd(),registry=PROJEC
   }
 }
 
+/** A project without governed media keeps one full-size image; cards get light copies and leave the original as it is. */
+export async function materializeCardImages(root=process.cwd(),projects=PUBLISHED_PROJECTS){
+  for(const project of projects.filter(item=>item.image&&!PROJECT_MEDIA[item.slug]?.length)){
+    const source=await readFile(`${root}/public${project.image}`);
+    for(const width of [480,960]){
+      const output=`${root}/public/assets/projects/${project.slug}/card-${width}.webp`;
+      await mkdir(dirname(output),{recursive:true});
+      await writeFile(output,await sharp(source).resize({width,withoutEnlargement:true}).webp({quality:80,effort:5}).toBuffer());
+    }
+  }
+}
+
 if(process.argv[1]&&import.meta.url===new URL(process.argv[1],`file://${process.cwd()}/`).href){
   await materializeProjectMedia();
+  await materializeCardImages();
   console.log(`Materialized governed media for ${Object.keys(PROJECT_MEDIA).length} projects.`);
 }

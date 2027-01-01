@@ -59,3 +59,9 @@ test('optional sections appear only when the verified record can fill them',()=>
     for(const field of ['budget','timeline','payment_method','preferred_communication','preferred_home','first_request','consent'])assert.ok(html.includes(`name="${field}"`),`${project.slug} ${field}`);
   }
 });
+
+test('cards never load the full-size Florence photo',async()=>{
+  const {readFile:read,stat}=await import('node:fs/promises');
+  assert.doesNotMatch(await read('index.html','utf8'),/<img[^>]+azizi-florence\/hero\.webp/);
+  assert.ok((await stat('public/assets/projects/azizi-florence/card-480.webp')).size<80_000);
+});
