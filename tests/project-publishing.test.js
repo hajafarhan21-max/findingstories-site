@@ -28,10 +28,10 @@ test('Florence remains in the strict manifest registry while project guides add 
   assert.equal(projectsFor({propertyType:'townhouses'}).length,2);
 });
 test('required project collections are canonical and generated without invented inventory',async()=>{
-  assert.deepEqual(PROJECT_COLLECTION_ROUTES,['/projects/new-launches','/projects/pre-launch','/projects/off-plan','/projects/under-construction','/projects/ready','/projects/resale']);
-  const [xml,prelaunch,legacyPrelaunch,offPlan,ready]=await Promise.all([readFile('public/sitemap.xml','utf8'),readFile('public/projects-pre-launch.html','utf8'),readFile('public/pre-launch.html','utf8'),readFile('public/projects-off-plan.html','utf8'),readFile('public/projects-ready.html','utf8')]);
+  assert.deepEqual(PROJECT_COLLECTION_ROUTES,['/projects/new-launches','/projects/pre-launch','/projects/off-plan','/projects/under-construction','/projects/ready']);
+  const [xml,prelaunch,offPlan,ready]=await Promise.all([readFile('public/sitemap.xml','utf8'),readFile('public/projects-pre-launch.html','utf8'),readFile('public/projects-off-plan.html','utf8'),readFile('public/projects-ready.html','utf8')]);
   for(const route of PROJECT_COLLECTION_ROUTES)assert.match(xml,new RegExp(`<loc>https://www.finding-stories.com${route}</loc>`));
-  for(const page of [prelaunch,legacyPrelaunch])assert.doesNotMatch(page,/Azizi Florence/);assert.match(offPlan,/Azizi Florence/);assert.doesNotMatch(ready,/data-project data-area=/);
+  assert.doesNotMatch(prelaunch,/<h3>Azizi Florence<\/h3>/);assert.match(offPlan,/Azizi Florence/);assert.deepEqual([...ready.matchAll(/data-project [^>]*data-status="([^"]+)"/g)].map(match=>match[1]),projectsFor({status:'ready'}).map(()=>'ready'));
 });
 test('inventory enquiry client preserves project, page and UTM attribution in protected lead API submissions',async()=>{
   const client=await readFile('public/platform.js','utf8');

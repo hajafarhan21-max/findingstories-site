@@ -38,5 +38,5 @@ test('Florence emits complete social metadata and crawlable sharing controls',as
 
 test('homepage keeps a descriptive project discovery link',async()=>{
   const home=await readFile('index.html','utf8');
-  assert.match(home,/href="\/azizi-florence"[^>]*>Review Azizi Florence details/);
+  assert.match(home,/href="\/azizi-florence"[\s\S]{0,1500}?<h3>Azizi Florence<\/h3>/);
 });

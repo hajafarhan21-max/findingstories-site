@@ -5,7 +5,7 @@
       "restorationSource": "e24bf57",
       "approvedLineage": "Florence bespoke implementation immediately before PR #106 generic project renderer",
       "files": {
-        "api/_lib/azizi-florence.js": "8a05e8da82658faedb13348ec0e371a7997c57ca98ac408c7da1e63f3b94a303",
+        "api/_lib/azizi-florence.js": "32748d15e8f8f054aee8fc2c9a5ba7c87609c5cb74428e052950e3e0d0824f6e",
         "api/_lib/azizi-florence-page.js": "1903a4d690b6ddb3baf66a87e783b90e623891d49bcbc711e8c4210e9b2e7b6e",
         "public/azizi-florence.css": "78c34f2dfe19e1313497c2ae7e719579735ac3a1520e7e2acad98680cc36b4d1",
         "public/azizi-florence.js": "c3782a2a146897b4cf5d026ef016ea090b429312a3e855b5f2783f96f816b4f6",

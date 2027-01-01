@@ -65,14 +65,14 @@ export function enrichProject(project){
     commercial:Object.freeze({startingPrice:project.startingPrice??null,paymentPlan:project.paymentPlan??null,booking:null,fees:null,handover:project.handover??null,status:project.projectStatus??project.launchStatus,availability:'REQUIRES_CONFIRMATION',verifiedAt:project.source?.retrieved??null}),
     story:Object.freeze({
       overview:project.overview??project.summary,
-      residences:project.residences??`The official project record identifies ${project.unitTypes?.join(' and ')||project.propertyTypes.join(' and ')}. Finding Stories separates that published mix from live inventory.`,
+      residences:project.residences??`The project offers ${(project.unitTypes?.join(' and ')||project.propertyTypes.join(' and ')).replace(/^[A-Z](?=[a-z])/,letter=>letter.toLowerCase())}.`,
       architecture:project.architecture??null, amenities:project.amenities??[], lifestyle:project.lifestyle??null,
-      community:project.locationNarrative??`The verified project location is ${project.area}, ${project.emirate}.`,
-      buyerConsiderations:[`Confirm which ${project.propertyTypes.join(' or ').toLowerCase()} remain available.`,`Request the current price, payment milestones and completion position in writing.`,`Review the unit-specific plan, orientation, fees and contract before commitment.`]
+      community:project.locationNarrative??`${project.name} is in ${project.area}, ${project.emirate}.`,
+      buyerConsiderations:[`Which ${project.propertyTypes.join(' and ').toLowerCase()} are still available, and on which floors?`,`What are today’s price, payment milestones and handover date, in writing?`,`What are the floor plan, view, service charge and registration costs for the exact unit?`]
     }),
-    location:Object.freeze({label:`${project.area}, ${project.emirate}`,map:structuredMedia.locationMap,nearby:project.nearby??[],mapStatus:structuredMedia.locationMap?'VERIFIED_AND_PUBLISHED':'SOURCE_NOT_PUBLISHED',mapUnavailableReason:structuredMedia.locationMap?null:'Explore the verified community context while requesting unit-specific directions from an advisor.'}),
+    location:Object.freeze({label:`${project.area}, ${project.emirate}`,map:structuredMedia.locationMap,nearby:project.nearby??[],mapStatus:structuredMedia.locationMap?'VERIFIED_AND_PUBLISHED':'SOURCE_NOT_PUBLISHED',mapUnavailableReason:structuredMedia.locationMap?null:'Ask us for the exact location, access roads and the view from each side of the building.'}),
     documents:Object.freeze((project.researchSources??[]).filter(item=>item.url.endsWith('.pdf'))),
-    conversion:Object.freeze({enquiryContext:`project:${project.slug}`,primaryLabel:'Request current project details',brochureLabel:null,viewingLabel:'Arrange a private consultation'}),
+    conversion:Object.freeze({enquiryContext:`project:${project.slug}`,primaryLabel:'Get prices & availability',brochureLabel:null,viewingLabel:'Arrange a private consultation'}),
     governance:Object.freeze({sources:project.researchSources??[project.source??project.verification?.source].filter(Boolean),reviewedAt:project.source?.retrieved??project.verification?.lastReviewed,unknownFields:[...unknownFields,'currentAvailability'],unresolvedReasons:project.unresolvedReasons??{},freshness:'REVIEW_CURRENT'})
   });
 }

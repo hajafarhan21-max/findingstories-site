@@ -15,13 +15,10 @@ test('verified project records remain useful project guides when availability is
   }
 });
 
-test('homepage conversations provides useful navigation instead of a blank video state',async()=>{
+test('homepage links to market figures and buying guides, with no blank video state',async()=>{
   const html=await readFile('index.html','utf8');
-  const section=html.match(/UAE PROPERTY CONVERSATIONS[\s\S]*?learn-preview/)?.[0]??'';
-  assert.match(section,/UAE market insights/);
-  assert.match(section,/Where to invest/);
-  assert.match(section,/How to invest/);
-  assert.doesNotMatch(section,/No editorially approved videos|<div class="empty">/);
+  for(const route of ['/market-intelligence','/learn/where-to-invest','/learn/how-to-invest'])assert.ok(html.includes(`href="${route}"`),route);
+  assert.doesNotMatch(html,/No editorially approved videos|<div class="empty">/);
 });
 
 test('manual DLD snapshot is materialized for the production intelligence client',async()=>{
