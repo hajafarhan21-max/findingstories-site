@@ -1,6 +1,7 @@
 import { showSales } from './sales.js';
 import { filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from './crm-utils.js';
 import { createAdminLogin } from './admin-login.js';
+import { createPasswordChange } from './admin-password.js';
 import { canDeleteLeads, canUseLeadSelection, selectedListedIds, selectionForRoute, toggleAllListed } from './crm-lead-selection.js';
 import { applyCrmRoute } from './crm-routing.js';
 import { parseUnitTypesTextarea } from './project-ingestion-form.js';
@@ -410,6 +411,8 @@ function authenticatedShell() {
   document.querySelector('#stats').innerHTML = '<p class="empty">Loading CRM data…</p>';
   void load().catch(() => { errorBox.textContent = 'Signed in, but CRM data is still unavailable. Refresh to try loading it again.'; });
 }
+const passwordForm = document.querySelector('#password-form');
+passwordForm.addEventListener('submit', createPasswordChange({ form:passwordForm, message:document.querySelector('#password-message') }));
 const loginForm = document.querySelector('#login-form');
 loginForm.addEventListener('submit', createAdminLogin({ form:loginForm, errorBox, onAuthenticated:authenticatedShell }));
 document.querySelector('#logout').onclick = async () => { clearTimeout(refreshTimer); await fetch('/api/admin/logout',{method:'POST'}); location.reload(); };
