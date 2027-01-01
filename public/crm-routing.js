@@ -1,5 +1,5 @@
 export const CRM_ROUTES = Object.freeze([
-  'dashboard', 'leads', 'smart-views', 'opportunities', 'tasks', 'meetings',
+  'dashboard', 'pipeline', 'calendar', 'leads', 'smart-views', 'opportunities', 'tasks', 'meetings',
   'site-visits', 'eois', 'inventory', 'projects', 'campaigns', 'organic-acquisition', 'reports',
   'project-performance', 'users-teams', 'automations', 'settings'
 ]);

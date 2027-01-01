@@ -3,8 +3,13 @@ import { binghattiAmberhallInventory } from './binghatti-inventory.js';
 export const BINGHATTI_ACTIVATION = 'binghatti-amberhall-2026-08-26';
 
 export async function binghattiActivationStatus(sql) {
-  await sql`CREATE TABLE IF NOT EXISTS production_activations (activation_key TEXT PRIMARY KEY, completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-  const marker = await sql`SELECT completed_at FROM production_activations WHERE activation_key=${BINGHATTI_ACTIVATION}`;
+  let marker = [];
+  try {
+    marker = await sql`SELECT completed_at FROM production_activations WHERE activation_key=${BINGHATTI_ACTIVATION}`;
+  } catch (error) {
+    // Fresh installations may not have the one-time activation marker yet.
+    if (error?.code !== '42P01') throw error;
+  }
   const records = await sql`SELECT unit,developer,project,area,property_type,bedrooms,status,data_quality,is_test FROM property_inventory WHERE unit IN ('BAMH-1545','BAMH-634') ORDER BY unit`;
   const expected = new Map(binghattiAmberhallInventory.map(item => [item.unit, item]));
   const verified = records.length === expected.size && records.every(record => {
@@ -19,6 +24,7 @@ export async function binghattiActivationStatus(sql) {
 export async function activateBinghattiInventory(sql) {
   const before = await binghattiActivationStatus(sql);
   if (before.activated) return { ...before, already_activated: true };
+  await sql`CREATE TABLE IF NOT EXISTS production_activations (activation_key TEXT PRIMARY KEY, completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   for (const item of binghattiAmberhallInventory) {
     await sql`INSERT INTO property_inventory (unit,developer,project,emirate,area,property_type,bedrooms,minimum_price,maximum_price,minimum_size,maximum_size,price_per_sqft,handover,payment_plan_summary,construction_status,suitability,status,source,data_quality,last_updated,is_test)
       VALUES (${item.unit},${item.developer},${item.project},${item.emirate},${item.area},${item.property_type},${item.bedrooms},${item.minimum_price},${item.maximum_price},${item.minimum_size},${item.maximum_size},${item.price_per_sqft},${item.handover},${item.payment_plan_summary},${item.construction_status},${item.suitability},${item.status},${item.source},${item.data_quality},${item.last_updated},FALSE)

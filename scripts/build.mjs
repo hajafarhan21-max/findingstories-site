@@ -24,6 +24,10 @@ for (const file of staticEntries) {
 }
 await mkdir('dist/generated/intelligence/dld',{recursive:true});
 try { for (const file of await readdir('generated/intelligence/dld')) await cp(`generated/intelligence/dld/${file}`,`dist/generated/intelligence/dld/${file}`,{recursive:true}); } catch { /* A snapshot is created only after a successful manual import. */ }
+// The market scripts always request this file. Without an import, publish an explicit
+// "unavailable" record (never figures) so visitors do not trigger a missing-file error.
+const marketSnapshot='dist/generated/intelligence/dld/market-metrics.json';
+try { await access(marketSnapshot); } catch { await writeFile(marketSnapshot,JSON.stringify({status:'unavailable',metrics:{}})+'\n'); }
 for (const file of await readdir('public')) {
   await cp(`public/${file}`, `dist/${file}`, { recursive: true });
 }

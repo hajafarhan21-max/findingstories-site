@@ -92,7 +92,7 @@ export default async function handler(req, res) {
         strongest_match:matches[0]||null,match_count:matches.length,flags:stored.opportunity_flags,advisor_status:stored.advisor_status,
         meeting_ready:matches[0]?.tier==='STRONG'&&!lead.meeting_at,site_visit_ready:matches[0]?.tier==='STRONG'&&!lead.site_visit_at });
     }
-    const queue=candidates.filter(lead=>!['booked','lost'].includes(lead.status)&&lead.ai_recommendation&&!lead.ai_dismissed_at)
+    const queue=candidates.filter(lead=>!['booked','converted','lost'].includes(lead.status)&&lead.ai_recommendation&&!lead.ai_dismissed_at)
       .map(lead=>({ id:lead.id,name:lead.name,phone:lead.phone,email:lead.email,status:lead.status,assigned_to:lead.assigned_to,next_follow_up_at:lead.next_follow_up_at,last_contacted_at:lead.last_contacted_at,meeting_at:lead.meeting_at,site_visit_at:lead.site_visit_at,ai_recommendation:lead.ai_recommendation,ai_recommended_at:lead.ai_recommended_at,ai_reviewed_at:lead.ai_reviewed_at,recommendation_id:lead.ai_recommendation_fingerprint,escalations:recommendationEscalations(lead),executions:executions.filter(item=>item.lead_id===lead.id)}))
       .sort((a,b)=>b.ai_recommendation.score-a.ai_recommendation.score);
     const metrics=productivityMetrics(candidates,executions); Object.assign(metrics,{ qualified_leads_with_matches:propertyOpportunities.filter(x=>x.match_count).length,

@@ -1,0 +1,123 @@
+.scoped-sales .crm-nav a:not([href='#pipeline'], [href='#tasks'], [href='#calendar']),
+.scoped-sales [data-crm-screen]:not(#sales) {
+  display: none !important;
+}
+#sales,
+#sales-detail {
+  color: #efe9dc;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#sales-detail {
+  background: #141414;
+  border: 1px solid #937136;
+  border-radius: 16px;
+  width: min(530px, 94vw);
+  max-height: 88dvh;
+  padding: 24px;
+}
+#sales-detail::backdrop {
+  background: #000a;
+}
+.sales-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+}
+.sales-tools > * {
+  flex: 1 1 135px;
+  min-width: 0;
+}
+#sales-detail label,
+#sales-detail form {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+#sales-detail :is(input, select, textarea),
+.sales-card select {
+  width: 100%;
+  min-width: 0;
+}
+.sales-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(285px, 80vw);
+  overflow: auto;
+  gap: 14px;
+  padding: 0 0 18px;
+  scroll-snap-type: x proximity;
+}
+.sales-lane,
+.sales-day {
+  background: #0e0e0e;
+  border: 1px solid #302a21;
+  border-radius: 12px;
+  padding: 12px;
+  scroll-snap-align: start;
+  min-height: 130px;
+}
+.sales-card {
+  padding: 14px;
+  background: #1c1b19;
+  border: 1px solid #40382b;
+  border-radius: 10px;
+  margin: 10px 0;
+  line-height: 1.6;
+}
+.sales-card[draggable='true'] {
+  cursor: grab;
+}
+#sales small,
+#sales-detail small {
+  display: block;
+  color: #c6baaa;
+}
+#sales .late {
+  color: #ffab90;
+}
+#sales .sales-link,
+#sales-detail .sales-link {
+  display: block;
+  background: none;
+  color: #e2bf79;
+  text-align: left;
+  padding: 6px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sales-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(130px, 1fr));
+  gap: 5px;
+  overflow: auto;
+}
+.sales-day {
+  min-width: 0;
+  padding: 8px;
+}
+.sales-day.today {
+  border-color: #d6b46a;
+}
+#sales h3,
+#sales-detail h3 {
+  color: #e2bf79;
+}
+#sales-detail a {
+  color: #e2bf79;
+  margin-right: 16px;
+}
+@media (max-width: 680px) {
+  .sales-grid {
+    grid-template-columns: 1fr;
+  }
+  .sales-day:empty {
+    display: none;
+  }
+  .sales-day {
+    min-height: auto;
+  }
+}

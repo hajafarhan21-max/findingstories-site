@@ -78,3 +78,14 @@ test('database resolution and safe diagnostics remain production-consistent', as
   const leads = await readFile('api/admin/leads.js','utf8'); assert.doesNotMatch(leads, /ensureSchema/);
   const statusDb = inventorySql(); assert.equal((await binghattiActivationStatus(statusDb.sql)).activated, false);
 });
+
+test('inventory status is read-only before the first activation and fails closed on denied access', async () => {
+  const reader = code => async parts => {
+    const query = parts.join('?');
+    assert.match(query, /^SELECT /);
+    if (query.includes('production_activations')) throw Object.assign(new Error('marker'), {code});
+    return [];
+  };
+  assert.equal((await binghattiActivationStatus(reader('42P01'))).activated, false);
+  await assert.rejects(binghattiActivationStatus(reader('42501')), {code:'42501'});
+});

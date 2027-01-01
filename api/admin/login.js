@@ -1,15 +1,17 @@
 import { createSession, sessionIdentity } from '../_lib/auth.js';
 import { database } from '../_lib/db.js';
 import { verifyPassword } from '../_lib/password.js';
+import { changePassword } from '../_lib/password-change.js';
 import { clientIp, json, method, parseJson, rateLimit } from '../_lib/http.js';
 
 export default async function handler(req, res) {
   const started = Date.now();
-  if (!method(req, res, ['GET', 'POST'])) return;
+  if (!method(req, res, ['GET', 'POST', 'PATCH'])) return;
   if (req.method === 'GET') {
     const authenticated = Boolean(sessionIdentity(req));
     return json(res, authenticated ? 200 : 401, { authenticated });
   }
+  if (req.method === 'PATCH') return changePassword(req, res, database);
   if (!rateLimit(`login:${clientIp(req)}`, 5, 15 * 60_000)) return json(res, 429, { error: 'Too many login attempts.' });
   const body=parseJson(req); const email=String(body.email||'').trim().toLowerCase();
   if (!process.env.SESSION_SECRET || email.length>254) return json(res, 401, { error: 'Invalid credentials.' });

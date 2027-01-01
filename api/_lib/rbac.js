@@ -11,6 +11,7 @@ export async function hasPermission(sql, identity, resource, action) {
 // management levels are introduced. The user themself is always in their scope.
 export async function visibleUserIds(sql, identity) {
   if (identity.role === 'SUPER_ADMIN') return null;
+  if (identity.role === 'PROPERTY_ADVISOR') return [identity.id];
   const rows = await sql`WITH RECURSIVE reports AS (
     SELECT id FROM crm_users WHERE id=${identity.id}
     UNION ALL SELECT u.id FROM crm_users u JOIN reports r ON u.reports_to=r.id WHERE u.active=TRUE

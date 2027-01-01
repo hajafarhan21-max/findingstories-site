@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 export const PROPERTY_MATCH_VERSION = 'property-match-v2';
 export const INVENTORY_STALE_DAYS = 14;
 const critical = ['budget', 'property_type', 'bedrooms', 'emirate', 'purchase_timeline'];
-const terminal = new Set(['booked', 'lost']);
+const terminal = new Set(['booked', 'converted', 'lost']);
 const clean = value => String(value ?? '').trim();
 const lower = value => clean(value).toLowerCase();
 const list = value => Array.isArray(value) ? value.map(clean).filter(Boolean) : clean(value).split(/[,;/|]/).map(x => x.trim()).filter(Boolean);

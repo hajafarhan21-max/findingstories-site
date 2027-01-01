@@ -22,7 +22,7 @@ const failures=[];const records=[];const links=[];
 for(const route of routes){
   const file=fileFor(route);
   const project=PUBLISHED_PROJECTS.find(p=>route===p.path||route===`/projects/${p.slug}`);
-  if(!file&&project){records.push({route,title:project.name,source:'approved project registry',render:'dynamic verified project renderer',meaningful:true,data:'approved project manifest',cta:'lead form',attribution:'project context',seo:'canonical + JSON-LD',mobile:'verified by responsive CSS audit',desktop:'verified by responsive CSS audit',problem:'none',resolution:'existing protected renderer retained',status:'PASS'});continue}
+  if(!file&&project?.slug==='azizi-florence'){records.push({route,title:project.name,source:'approved project registry',render:'dynamic verified project renderer',meaningful:true,data:'approved project manifest',cta:'lead form',attribution:'project context',seo:'canonical + JSON-LD',mobile:'verified by responsive CSS audit',desktop:'verified by responsive CSS audit',problem:'none',resolution:'existing protected renderer retained',status:'PASS'});continue}
   if(!file||!existsSync(file)){failures.push(`${route}: no generated document`);continue}
   const html=await readFile(file,'utf8'),main=html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1]||'',text=strip(main);
   const title=attr(html,'title'),canonical=html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i)?.[1]||html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i)?.[1]||'';

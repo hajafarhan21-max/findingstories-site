@@ -19,5 +19,5 @@ export default async function handler(req,res){
  const rows=await a.sql`SELECT id,name,phone,email,campaign_id,project_id,conversion_type,source,medium,utm_source,utm_medium,utm_campaign,utm_content,utm_term,landing_page,referrer,first_touch_attribution,latest_touch_attribution,page_type,acquisition_area,acquisition_project,acquisition_developer,acquisition_signals,owner_id,stage,status,temperature,lead_score,assigned_to,
   qualification_status,qualification_summary,requirement_summary,next_action,property_type,budget,bedrooms,preferred_areas,purpose,purchase_timeline,preferred_contact_method,additional_requirements,last_contacted_at,next_follow_up_at,meeting_at,site_visit_at,agent_notes,lost_reason,
   attributed_revenue,revenue_currency,captured_at,created_at,updated_at FROM leads WHERE is_test=FALSE ORDER BY created_at DESC LIMIT 500`;
- json(res,200,{leads:rows.filter(row=>row.owner_id===null||ownerVisible(a,row.owner_id))});
+ json(res,200,{leads:rows.filter(row=>ownerVisible(a,row.owner_id))});
 }

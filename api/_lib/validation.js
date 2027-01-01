@@ -49,7 +49,7 @@ export function safeText(value, max = 1500) {
 const nullableDateTime = z.union([z.string().datetime({ offset: true }), z.null()]);
 const leadId = z.string().uuid();
 export const leadUpdateSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('status'), id: leadId, status: z.enum(['new', 'contacted', 'qualified', 'meeting_scheduled', 'site_visit_scheduled', 'booked', 'lost']) }).strict(),
+  z.object({ action: z.literal('status'), id: leadId, status: z.enum(['new', 'contacted', 'qualified', 'meeting_scheduled', 'site_visit_scheduled', 'negotiation', 'converted', 'booked', 'lost']) }).strict(),
   z.object({ action: z.literal('assign'), id: leadId, assigned_to: z.string().trim().max(100) }).strict(),
   z.object({ action: z.literal('notes'), id: leadId, agent_notes: z.string().trim().max(5000) }).strict(),
   z.object({ action: z.literal('follow_up'), id: leadId, next_follow_up_at: nullableDateTime }).strict(),

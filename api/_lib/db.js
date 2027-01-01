@@ -25,6 +25,32 @@ async function runPhase(phase, statementId, operation, { tolerateConcurrentDdl =
 }
 
 export function databaseUrl(env = process.env) {
+  if (env.VERCEL_ENV === 'preview' || env.VERCEL_TARGET_ENV === 'preview') {
+    const preview = env.DATABASE_URL?.trim();
+    if (!preview) throw new Error('Preview database is not configured');
+    const endpoint = value => {
+      let url;
+      try { url = new URL(value); } catch { throw new Error('Invalid database endpoint'); }
+      // Direct and pooled Neon addresses can refer to the same compute.
+      return url.hostname.toLowerCase().replace(/\.$/, '').replace(/-pooler\./, '.');
+    };
+    // This acceptance database shares compute with the CRM, but has a separate
+    // database and a role without privileges on the original CRM tables.
+    if (env.VERCEL_GIT_COMMIT_REF === 'feature/phase-2b-workflow') {
+      const url = new URL(preview);
+      if (url.username !== 'fs_pr143_app' || url.pathname !== '/fs_pr143_acceptance' ||
+          !url.hostname.endsWith('.neon.tech') ||
+          [...url.searchParams.keys()].some(key => !['sslmode', 'channel_binding'].includes(key))) {
+        throw new Error('Unexpected acceptance database');
+      }
+      return preview;
+    }
+    const production = env.PRODUCTION_DATABASE_URL?.trim();
+    if (production && endpoint(preview) === endpoint(production)) {
+      throw new Error('Preview database must be isolated');
+    }
+    return preview;
+  }
   const configured = env.DATABASE_URL || env.PRODUCTION_DATABASE_URL;
   return configured?.trim();
 }
