@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createSession, isAdmin, isSameOrigin } from '../api/_lib/auth.js';
 import { leadUpdateSchema } from '../api/_lib/validation.js';
-import { filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from '../public/crm-utils.js';
+import { dubaiInputToIso, dubaiInputValue, filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from '../public/crm-utils.js';
 
 const uuid = '32d0f9ba-1a0c-4eef-8d48-9fae274541ef';
 
@@ -89,4 +89,11 @@ test('one-time inventory activation is admin-only, same-origin, and permanently 
   assert.match(importer, /is_test=FALSE/);
   assert.match(update, /view === 'inventory-activation'/);
   assert.match(client, /window\.confirm/);
+});
+
+test('CRM date fields show Dubai time and saving them does not move the date', () => {
+  assert.equal(dubaiInputValue('2027-01-03T20:00:00.000Z'), '2027-01-04T00:00');
+  assert.equal(dubaiInputToIso('2027-01-04T00:00'), '2027-01-03T20:00:00.000Z');
+  assert.equal(dubaiInputValue(null), '');
+  assert.equal(dubaiInputToIso(''), null);
 });
