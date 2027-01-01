@@ -1,20 +1,19 @@
-# Florence-based redesign: where it stands
+# Florence-based design
 
-Branch `redesign/florence-base`, paused on 1 January 2027. Not merged. Farhan has not approved the look yet.
+The Azizi Florence page is the base design for every page Farhan's site generates. Florence's own files stay untouched and are checksum-protected.
 
-Done
-- `platform/project-page.js`: one page design for all 17 generated project guides, based on Azizi Florence.
-- `platform/project-facts.js`: reads payment stages, handover dates, collection size and photo choice from the verified record. Returns nothing when a fact is missing, so its section hides. Field names in `verified-portfolio.js` are unchanged.
-- `platform/home-page.js`: new home page with photo slideshow and handover calendar.
-- `public/experience.css` and `public/experience.js`: the shared look, image viewer, payment calculator, shortlist. Loaded after `platform.css` on every page.
-- Sorrento, privacy, unsubscribe and investor-discovery carry the look. Florence's own files are untouched.
+Where things live
+- `platform/project-page.js`: the one page design for all generated project guides.
+- `platform/project-facts.js`: reads payment stages, handover dates, collection size and photo choice from the verified record. Returns nothing when a fact is missing, so its section hides. It depends on the field names in `platform/verified-portfolio.js`.
+- `platform/home-page.js`: home page with photo slideshow and handover calendar.
+- `public/experience.css` and `public/experience.js`: the shared look, countdown, image viewer, payment calculator and shortlist. Load after `platform.css`.
+- `scripts/generate-platform.mjs`: every other page, the shared menu, footer and enquiry fields.
+- Sorrento, privacy, unsubscribe and investor-discovery are hand-written and link the shared look themselves.
 
-Next
-1. Five tests still fail (442 of 447 pass). They check the old page markup: numbers 166, 184, 242, 243 and 319 in `npm test`. Read each, keep what it protects, and update it only where the design really changed. 319 expects `p.mediaGroups.floorPlans.length?` in the generator; it now lives in `project-page.js`.
-2. Add tests for `project-facts.js`, and for `timeToHandover` and `stageAmount` in `experience.js`.
-3. Test clicks in a browser: form submit with the two new answers (`preferred_home`, `first_request`), image viewer, shortlist, calendar filter, mobile menu.
-4. Check page speed, the W Residences card image on the home page (missing in one screenshot), and keyboard use.
-5. Remove the old project-page rules from `platform.css`.
-6. Get Farhan's view on the preview, then open a pull request. Merging to main publishes the site.
+Rules
+- Urgency comes only from published facts: developer target dates, payment stages and the published size of a project. No invented scarcity, visitor counts, unit availability or guaranteed returns.
+- Dates are worded as developer targets, and the source and check date stay visible.
+- `tests/florence-design.test.js` holds these rules.
 
-Rules kept: no invented scarcity, counters or availability; dates are worded as developer targets; no new projects.
+Going back
+The last version before this design is commit `ca161ea` on main. Revert the merge commit to restore it, or promote that deployment in Vercel.

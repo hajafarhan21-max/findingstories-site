@@ -60,13 +60,17 @@ function scheduleQualification(promise) {
 async function runPostPersistence({ saved, lead, project, sql }) {
   // Keep optional, relatively heavy integrations out of the capture function's
   // cold-start module graph as well as out of its HTTP response lifecycle.
-  const [{ sendLeadNotification }, { qualifyLead, fallback }] = await Promise.all([
+  const [{ sendLeadNotification }, { sendLeadAutoReply }, { sendMail }, { qualifyLead, fallback }] = await Promise.all([
     import('./_lib/lead-notification.js'),
+    import('./_lib/lead-auto-reply.js'),
+    import('./_lib/mailer.js'),
     import('./_lib/qualify.js')
   ]);
   await Promise.allSettled([
     sendLeadNotification({ saved, lead, project })
       .catch(error => console.error('Lead notification failed:', error instanceof Error ? error.message : 'unknown')),
+    sendLeadAutoReply({ saved, lead, sql, send: sendMail })
+      .catch(error => console.error('Lead auto-reply failed:', error instanceof Error ? error.message : 'unknown')),
     qualifySavedLead({
       id: saved.id, lead, capturedAt: saved.captured_at, qualify: qualifyLead, fallback,
       start: id => markQualificationStarted(sql, id),

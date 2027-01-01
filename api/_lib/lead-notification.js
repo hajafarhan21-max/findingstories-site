@@ -1,7 +1,7 @@
-import nodemailer from 'nodemailer';
+import { leadReadiness } from './lead-readiness.js';
+import { ownerInbox, sendMail } from './mailer.js';
 import { safeText } from './validation.js';
 
-const DEFAULT_NOTIFICATION_TO = 'hajafarhan21@gmail.com';
 const EMPTY_VALUES = new Set(['', 'not provided', 'null', 'undefined', 'n/a', 'na']);
 const CONVERSION_LABELS = Object.freeze({
   enquiry: 'Enquiry', brochure_request: 'Brochure', availability_request: 'Availability',
@@ -58,16 +58,28 @@ function section(title, rows) {
   return populated.length ? { title, rows: populated } : null;
 }
 
+function whatsappDraft(lead, projectName) {
+  const digits = clean(lead.phone).replace(/\D/g, '');
+  if (!digits) return '';
+  const message = `Hello ${clean(lead.name, 100)}, this is Farhan from Finding Stories. Thank you for your enquiry${projectName ? ` about ${projectName}` : ''}. Is now a good time for a short call?`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 export function leadNotification({ saved, lead, project }) {
   const projectName = clean(project?.project_name || lead.acquisition_project);
   const pageName = projectName || 'Finding Stories';
   const conversion = conversionLabel(lead.conversion_type);
   const preferredResidence = residence(lead);
-  const subjectParts = ['🔥 New Lead', pageName, preferredResidence, formatAedBudget(lead.budget, true) || (!preferredResidence ? conversion : '')].filter(Boolean);
+  const { buyer, missing, qualified } = leadReadiness(lead);
+  const subjectParts = [qualified ? '✅ QUALIFIED, call now' : '🔥 New Lead', pageName, preferredResidence, formatAedBudget(lead.budget, true) || (!preferredResidence ? conversion : '')].filter(Boolean);
   const subject = subjectParts.join(' | ').slice(0, 140).replace(/\s+$/g, '');
   const received = formatUaeTime(saved.captured_at);
   const leadNumber = clean(saved.lead_number);
   const sections = [
+    section('NEXT STEP', [
+      ['Status', !buyer ? '' : qualified ? 'Qualified: budget, cash or mortgage, buying date within 30 days and a call are confirmed' : missing.length ? `Still to ask: ${missing.join(', ')}` : 'All details known, buying later than 30 days'],
+      ['WhatsApp draft (opens for you to send)', whatsappDraft(lead, projectName)]
+    ]),
     section('CLIENT DETAILS', [['Name', lead.name], ['Mobile', lead.phone], ['Email', lead.email]]),
     section('REQUIREMENT', [['Project', projectName], ['Preferred Residence', preferredResidence], ['Budget', formatAedBudget(lead.budget)], ['Buying For', lead.purpose], ['Purchase Timeframe', lead.purchase_timeline], ['Preferred Contact', lead.preferred_contact_method], ['Area / Residence', lead.preferred_areas || lead.acquisition_area], ['Payment Method', lead.payment_method]]),
     section('CLIENT MESSAGE', [['Message', lead.additional_requirements]]),
@@ -82,13 +94,7 @@ export function leadNotification({ saved, lead, project }) {
   return { subject, text, html };
 }
 
-export async function sendLeadNotification({ saved, lead, project, env = process.env, createTransport = nodemailer.createTransport }) {
+export async function sendLeadNotification({ saved, lead, project, env = process.env, createTransport }) {
   if (env.VERCEL_ENV === 'preview') return { skipped: true };
-  const user = env.GMAIL_SMTP_USER?.trim();
-  const pass = env.GMAIL_SMTP_APP_PASSWORD?.trim();
-  const to = env.LEAD_NOTIFICATION_TO?.trim() || DEFAULT_NOTIFICATION_TO;
-  if (!user || !pass) throw new Error('Lead notifications are not configured: set GMAIL_SMTP_USER and GMAIL_SMTP_APP_PASSWORD');
-  const transporter = createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass }, connectionTimeout: 8_000, greetingTimeout: 8_000, socketTimeout: 8_000 });
-  const notification = leadNotification({ saved, lead, project });
-  await transporter.sendMail({ from: user, to, ...notification });
+  await sendMail({ to: ownerInbox(env), ...leadNotification({ saved, lead, project }) }, { env, createTransport });
 }
