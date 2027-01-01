@@ -16,3 +16,9 @@ Apply `database/migrations/017_campaign_management.sql` manually before deployin
 Before merging the Azizi Florence acquisition funnel, manually apply `database/migrations/018_azizi_florence_funnel.sql`. It adds the preferred-contact field and permits the funnel's analytics event names. It creates no project, campaign, lead, meeting, site visit, EOI, booking, or analytics record. The existing **Azizi Florence — Pre-Launch EOI Campaign** must already have been explicitly activated in CRM; the public page fails closed unless that exact production campaign and its verified production project are active.
 
 Before deploying the revenue-funnel fixes, manually apply `database/migrations/019_florence_revenue_funnel.sql`. It adds constrained conversion attribution to leads and acquisition events, preserves content/term UTMs on events, and updates the internal event allowlist. The migration is additive and creates no lead or conversion records. Verify the six form/WhatsApp conversion paths with an authenticated production CRM/database read-back after deployment.
+
+## Assistant desk
+
+- `CRON_SECRET`: required for the daily summary at `/api/acquisition?route=daily-summary`, which Vercel calls once a day between 7 and 8 AM Dubai time. Without it the route refuses every request.
+- `LEAD_AUTO_REPLY`: set to `on` to email each new enquirer one confirmation. Any other value keeps it off.
+- Qualified means budget, cash or mortgage, and a call are confirmed, with a buying date within 30 days (`api/_lib/lead-readiness.js`).

@@ -29,7 +29,7 @@ export async function qualifyLead(lead) {
 export function fallback(lead) {
   const filled = ['country_of_residence','purpose','budget','property_type','bedrooms','preferred_areas','payment_method','purchase_timeline','owns_uae_property'].filter(k => lead[k]);
   const observed=new Set(lead.acquisition_signals||[]);const intent=Math.min(25,[['project_page_enquiry',6],['price_page_enquiry',5],['repeated_visit',3],['property_comparison',4],['payment_plan_interest',4],['whatsapp_click',5],['meeting_request',8],['site_visit_request',10]].reduce((sum,[key,points])=>sum+(observed.has(key)?points:0),0));
-  const timeline=/immediate|30 day|0.?3 month/i.test(lead.purchase_timeline||'')?12:/3.?6 month/i.test(lead.purchase_timeline||'')?7:0;
+  const timeline=/immediate|30 day|[01].?3 month/i.test(lead.purchase_timeline||'')?12:/3.?6 month/i.test(lead.purchase_timeline||'')?7:0;
   const contactability=(lead.phone?8:0)+(lead.email?3:0)+(lead.preferred_contact_method?2:0);
   const discovery=(lead.acquisition_project?5:0)+(lead.budget_intent?3:0)+(lead.bedroom_intent?2:0);
   const score = Math.min(100, 9 + filled.length * 4 + timeline + contactability + discovery + intent);
