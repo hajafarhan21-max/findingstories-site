@@ -1,3 +1,4 @@
+import {PROJECT_MEDIA} from '../platform/project-media.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
@@ -81,8 +82,10 @@ test('homepage and every governed project card use only their own approved hero 
     const card=listing.match(cardPattern)?.[1];
     assert.ok(card,`${project.slug} project card is missing`);
     const hero=project.mediaGroups.hero;
-    if(hero)assert.match(card,new RegExp(`(?:src|srcset)="${hero.path.replaceAll('/','\\/')}`),`${project.slug} governed hero is missing`);
-    else if(project.image)assert.match(card,new RegExp(`src="/assets/projects/${project.slug}/card-960\\.webp"`),`${project.slug} approved hero is missing`);
+    // Florence keeps its own full-size photo; its card shows a light copy made from that file.
+    if(hero?.path===project.image&&/\.webp$/.test(hero.path)&&!PROJECT_MEDIA[project.slug]?.length)assert.match(card,new RegExp(`src="/assets/projects/${project.slug}/card-960\\.webp"`),`${project.slug} card photo is missing`);
+    else if(hero)assert.match(card,new RegExp(`(?:src|srcset)="${hero.path.replaceAll('/','\\/')}`),`${project.slug} governed hero is missing`);
+    else if(project.image)assert.match(card,new RegExp(`src="${project.image.replaceAll('/','\\/')}`),`${project.slug} approved hero is missing`);
     else assert.match(card,/project-image-placeholder/,`${project.slug} requires an intentional branded state`);
   }
 });
