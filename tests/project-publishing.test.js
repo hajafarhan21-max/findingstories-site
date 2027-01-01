@@ -29,9 +29,9 @@ test('Florence remains in the strict manifest registry while project guides add 
 });
 test('required project collections are canonical and generated without invented inventory',async()=>{
   assert.deepEqual(PROJECT_COLLECTION_ROUTES,['/projects/new-launches','/projects/pre-launch','/projects/off-plan','/projects/under-construction','/projects/ready','/projects/resale']);
-  const [xml,prelaunch,ready]=await Promise.all([readFile('public/sitemap.xml','utf8'),readFile('public/projects-pre-launch.html','utf8'),readFile('public/projects-ready.html','utf8')]);
+  const [xml,prelaunch,legacyPrelaunch,offPlan,ready]=await Promise.all([readFile('public/sitemap.xml','utf8'),readFile('public/projects-pre-launch.html','utf8'),readFile('public/pre-launch.html','utf8'),readFile('public/projects-off-plan.html','utf8'),readFile('public/projects-ready.html','utf8')]);
   for(const route of PROJECT_COLLECTION_ROUTES)assert.match(xml,new RegExp(`<loc>https://www.finding-stories.com${route}</loc>`));
-  assert.match(prelaunch,/Azizi Florence/);assert.doesNotMatch(ready,/data-project data-area=/);
+  for(const page of [prelaunch,legacyPrelaunch])assert.doesNotMatch(page,/Azizi Florence/);assert.match(offPlan,/Azizi Florence/);assert.doesNotMatch(ready,/data-project data-area=/);
 });
 test('inventory enquiry client preserves project, page and UTM attribution in protected lead API submissions',async()=>{
   const client=await readFile('public/platform.js','utf8');
