@@ -1,5 +1,5 @@
 import { showSales } from './sales.js';
-import { filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from './crm-utils.js';
+import { dubaiInputToIso, dubaiInputValue, filterAndSortLeads, formatDubaiDate, formatDubaiDateTime, isOverdue } from './crm-utils.js';
 import { createAdminLogin } from './admin-login.js';
 import { createPasswordChange } from './admin-password.js';
 import { canDeleteLeads, canUseLeadSelection, selectedListedIds, selectionForRoute, toggleAllListed } from './crm-lead-selection.js';
@@ -35,8 +35,6 @@ async function loadProjectIngestions(){
 async function reviewProjectIngestion(id,decision){const response=await fetch('/api/admin/leads/update?view=project-ingestion',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Review failed.');await loadProjectIngestions();}
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
-const dateInput = value => value ? new Date(value).toISOString().slice(0, 16) : '';
-const isoOrNull = value => value ? new Date(value).toISOString() : null;
 const statusLabel = value => String(value).replaceAll('_', ' ').replace(/^./, character => character.toUpperCase());
 const whatsappUrl = phone => `https://wa.me/${String(phone || '').replace(/\D/g, '')}`;
 
@@ -45,9 +43,9 @@ function controls(lead) {
   return `<div class="edit-grid">
     <label>Status<select data-field="status">${statuses.map(value => `<option value="${value}" ${lead.status === value ? 'selected' : ''}>${statusLabel(value)}</option>`).join('')}</select></label>
     <label>Assigned agent<input data-field="assigned_to" maxlength="100" value="${escapeHtml(lead.assigned_to)}" placeholder="Agent name"></label>
-    <label>Next follow-up<input data-field="next_follow_up_at" type="datetime-local" value="${dateInput(lead.next_follow_up_at)}"></label>
-    <label>Meeting<input data-field="meeting_at" type="datetime-local" value="${dateInput(lead.meeting_at)}"></label>
-    <label>Site visit<input data-field="site_visit_at" type="datetime-local" value="${dateInput(lead.site_visit_at)}"></label>
+    <label>Next follow-up · Dubai<input data-field="next_follow_up_at" type="datetime-local" value="${dubaiInputValue(lead.next_follow_up_at)}"></label>
+    <label>Meeting · Dubai<input data-field="meeting_at" type="datetime-local" value="${dubaiInputValue(lead.meeting_at)}"></label>
+    <label>Site visit · Dubai<input data-field="site_visit_at" type="datetime-local" value="${dubaiInputValue(lead.site_visit_at)}"></label>
     <label>Attributed revenue (AED)<input data-field="attributed_revenue" type="number" min="0" step="0.01" value="${escapeHtml(lead.attributed_revenue ?? '')}" placeholder="Only after booking"></label>
     <label class="wide">Agent notes<textarea data-field="agent_notes" maxlength="5000">${escapeHtml(lead.agent_notes)}</textarea></label>
     <label class="wide">Lost reason<input data-field="lost_reason" maxlength="500" value="${escapeHtml(lead.lost_reason)}" placeholder="Required when marking lost"></label>
@@ -307,10 +305,13 @@ async function saveCard(card, shortcut) {
       const lost_reason = card.querySelector('[data-field="lost_reason"]').value.trim();
       await update({ action: 'lost', id, lost_reason });
     } else {
+      const lead = { ...leads.find(item => item.id === id) };
       const fields = [['status','status'],['assign','assigned_to'],['notes','agent_notes'],['follow_up','next_follow_up_at'],['meeting','meeting_at'],['site_visit','site_visit_at']];
       for (const [action, field] of fields) {
         const raw = card.querySelector(`[data-field="${field}"]`).value;
-        await update({ action, id, [field]: field.endsWith('_at') ? isoOrNull(raw) : raw });
+        // Saving an unchanged meeting or visit would reset the lead's status, so only send dates that were edited.
+        if (field.endsWith('_at') && raw === dubaiInputValue(lead?.[field])) continue;
+        await update({ action, id, [field]: field.endsWith('_at') ? dubaiInputToIso(raw) : raw });
       }
       const revenue=card.querySelector('[data-field="attributed_revenue"]').value;
       if (card.querySelector('[data-field="status"]').value==='booked') await update({action:'revenue',id,attributed_revenue:revenue===''?null:Number(revenue),revenue_currency:'AED'});

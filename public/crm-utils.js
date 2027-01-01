@@ -25,6 +25,10 @@ export function formatDubaiDateTime(value, now = new Date()) {
   return `${day}, ${time}`;
 }
 
+// Dubai has no daylight saving, so a fixed +04:00 offset is always right.
+export const dubaiInputValue = value => value ? new Date(new Date(value).getTime() + 4 * 3600000).toISOString().slice(0, 16) : '';
+export const dubaiInputToIso = value => value ? new Date(`${value}:00+04:00`).toISOString() : null;
+
 export function isOverdue(value, now = new Date()) { return Boolean(value) && new Date(value).getTime() < now.getTime(); }
 
 export function filterAndSortLeads(leads, options = {}) {
