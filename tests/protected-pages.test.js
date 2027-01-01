@@ -74,7 +74,7 @@ test('Florence rendered output and responsive dimensions match the approved visu
 test('homepage and every governed project card use only their own approved hero or branded state',async()=>{
   const home=await readFile('index.html','utf8');
   const listing=await readFile('public/projects.html','utf8');
-  assert.match(home,/<a href="\/azizi-florence"><div class="project-image">[\s\S]*?<img src="\/assets\/azizi-florence\/hero\.webp"[^>]*alt="Azizi Florence townhouse and villa community exterior"/);
+  assert.match(home,/<a href="\/azizi-florence"><div class="project-image">[\s\S]*?<img src="\/assets\/projects\/azizi-florence\/card-960\.webp"[^>]*alt="Azizi Florence townhouse and villa community exterior"/);
   assert.match(await readFile('public/platform.css','utf8'),/\.project-image>img\{position:absolute;inset:0/);
   for(const project of (await import('../platform/catalog.js')).PUBLISHED_PROJECTS){
     const cardPattern=new RegExp(`<a href="${project.path.replaceAll('/','\\/')}"><div class="project-image">([\\s\\S]*?)<span class="badge">`);
@@ -82,7 +82,7 @@ test('homepage and every governed project card use only their own approved hero 
     assert.ok(card,`${project.slug} project card is missing`);
     const hero=project.mediaGroups.hero;
     if(hero)assert.match(card,new RegExp(`(?:src|srcset)="${hero.path.replaceAll('/','\\/')}`),`${project.slug} governed hero is missing`);
-    else if(project.image)assert.match(card,new RegExp(`src="${project.image.replaceAll('/','\\/')}`),`${project.slug} approved hero is missing`);
+    else if(project.image)assert.match(card,new RegExp(`src="/assets/projects/${project.slug}/card-960\\.webp"`),`${project.slug} approved hero is missing`);
     else assert.match(card,/project-image-placeholder/,`${project.slug} requires an intentional branded state`);
   }
 });
