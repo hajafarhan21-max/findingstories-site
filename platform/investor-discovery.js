@@ -35,7 +35,7 @@ export function matchInvestorBrief(brief = {}, projects = PUBLISHED_PROJECTS) {
     const projectTypes = (project.propertyTypeSlugs || []).map(text);
 
     if (budget != null && projectPrice != null) {
-      if (projectPrice <= budget) { score += 30; reasons.push('Within stated budget'); }
+      if (projectPrice <= budget) { score += 30; reasons.push('Within your budget'); }
       else return null;
     }
     if (emirates.length) {
@@ -47,15 +47,15 @@ export function matchInvestorBrief(brief = {}, projects = PUBLISHED_PROJECTS) {
       else return null;
     }
     if (bedrooms.length) {
-      if (bedrooms.some(bedroom => projectBedrooms.includes(bedroom))) { score += 15; reasons.push('Matches bedroom brief'); }
+      if (bedrooms.some(bedroom => projectBedrooms.includes(bedroom))) { score += 15; reasons.push('Right number of bedrooms'); }
       else return null;
     }
     if (statuses.length) {
-      if (statuses.includes(text(project.statusSlug))) { score += 10; reasons.push('Matches lifecycle preference'); }
+      if (statuses.includes(text(project.statusSlug))) { score += 10; reasons.push('Right stage'); }
       else return null;
     }
     if (query) {
-      if (haystack(project).includes(query)) { score += 10; reasons.push('Matches search brief'); }
+      if (haystack(project).includes(query)) { score += 10; reasons.push('Matches your search'); }
       else return null;
     }
     if (brief.intent) {

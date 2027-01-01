@@ -4,10 +4,66 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/new-launches",
+      "destination": "/projects/new-launches",
+      "permanent": true
+    },
+    {
+      "source": "/recently-launched",
+      "destination": "/projects/new-launches",
+      "permanent": true
+    },
+    {
+      "source": "/pre-launch",
+      "destination": "/projects/pre-launch",
+      "permanent": true
+    },
+    {
+      "source": "/under-construction",
+      "destination": "/projects/under-construction",
+      "permanent": true
+    },
+    {
+      "source": "/ready-properties",
+      "destination": "/projects/ready",
+      "permanent": true
+    },
+    {
+      "source": "/completed",
+      "destination": "/projects/ready",
+      "permanent": true
+    },
+    {
+      "source": "/projects/resale",
+      "destination": "/resale",
+      "permanent": true
+    },
+    {
+      "source": "/list-your-property",
+      "destination": "/sell",
+      "permanent": true
+    },
+    {
+      "source": "/insights/videos",
+      "destination": "/insights",
+      "permanent": true
+    },
+    {
+      "source": "/investor-discovery.html",
+      "destination": "/investor-discovery",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/privacy",
       "destination": "/privacy.html"
+    },
+    {
+      "source": "/investor-discovery",
+      "destination": "/investor-discovery.html"
     },
     {
       "source": "/damac-lagoons-sorento",
@@ -30,10 +86,6 @@
       "destination": "/market-intelligence.html"
     },
     {
-      "source": "/insights/videos",
-      "destination": "/insights-videos.html"
-    },
-    {
       "source": "/learn/where-to-invest",
       "destination": "/learn-where-to-invest.html"
     },
@@ -52,30 +104,6 @@
     {
       "source": "/projects",
       "destination": "/projects.html"
-    },
-    {
-      "source": "/new-launches",
-      "destination": "/new-launches.html"
-    },
-    {
-      "source": "/pre-launch",
-      "destination": "/pre-launch.html"
-    },
-    {
-      "source": "/recently-launched",
-      "destination": "/recently-launched.html"
-    },
-    {
-      "source": "/under-construction",
-      "destination": "/under-construction.html"
-    },
-    {
-      "source": "/ready-properties",
-      "destination": "/ready-properties.html"
-    },
-    {
-      "source": "/completed",
-      "destination": "/completed.html"
     },
     {
       "source": "/resale",
@@ -490,10 +518,6 @@
       "destination": "/services-renting.html"
     },
     {
-      "source": "/list-your-property",
-      "destination": "/list-your-property.html"
-    },
-    {
       "source": "/sell",
       "destination": "/sell.html"
     },
@@ -556,10 +580,6 @@
     {
       "source": "/projects/ready",
       "destination": "/projects-ready.html"
-    },
-    {
-      "source": "/projects/resale",
-      "destination": "/projects-resale.html"
     },
     {
       "source": "/projects/terra-gardens",

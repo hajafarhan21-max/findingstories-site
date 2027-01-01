@@ -6,6 +6,8 @@ import {PROJECT_MEDIA} from '../platform/project-media.js';
 
 export const RESPONSIVE_WIDTHS=Object.freeze([480,960,1280,1600]);
 
+const leadImage=assets=>assets.find(item=>item.kind==='hero')??assets.find(item=>['exterior','amenity','lifestyle','interior'].includes(item.kind));
+
 /** Builds read only the approved copies in this repository, so a developer's server can never break a deployment. */
 export async function materializeProjectMedia(root=process.cwd(),registry=PROJECT_MEDIA){
   for(const assets of Object.values(registry))for(const asset of assets){
@@ -19,6 +21,8 @@ export async function materializeProjectMedia(root=process.cwd(),registry=PROJEC
       await mkdir(dirname(output),{recursive:true});
       await writeFile(output,await sharp(source).rotate().resize({width,withoutEnlargement:true}).webp({quality:82,effort:5}).toBuffer());
     }
+    // WhatsApp and social previews need a 1200 x 630 JPEG of each project's lead image.
+    if(asset===leadImage(assets))await writeFile(`${root}/public${asset.path}-share.jpg`,await sharp(source).rotate().resize({width:1200,height:630,fit:'cover'}).jpeg({quality:80}).toBuffer());
   }
 }
 
