@@ -35,8 +35,8 @@ test('default Buy UI retains all cards and only shows empty state for a genuine 
 test('project pages do not render empty media placeholders',async()=>{
   for(const project of PUBLISHED_PROJECTS.filter(p=>p.slug!=='azizi-florence')){
     const html=await readFile(`public/projects-${project.slug}.html`,'utf8');
-    assert.doesNotMatch(html,/A useful starting point|<div class="unit-plans"><\/div>/);
-    assert.match(html,/COMMUNITY CONTEXT|Official project location map/);
+    assert.doesNotMatch(html,/A useful starting point|<div class="fx-(?:plans|gallery|strip|units)"[^>]*><\/div>/);
+    assert.match(html,/data-section="project-location"[\s\S]*(?:class="fx-panel"|class="fx-shot fx-map")/);
     assert.doesNotMatch(html,/SOURCE_NOT_FOUND|SOURCE_NOT_PUBLISHED|VERIFIED_AND_PUBLISHED|Confirm privately|Floor plan not published/);
   }
 });
@@ -46,8 +46,8 @@ test('brochure-derived plans and maps render through governed project media',asy
     readFile('public/projects-mar-casa.html','utf8')
   ]);
   for(const html of [serene,mar]){
-    assert.match(html,/class="unit-plans"/);
-    assert.match(html,/Official project location map/);
+    assert.match(html,/class="fx-plans"/);
+    assert.match(html,/class="fx-shot fx-map"[\s\S]*?location-map/);
   }
   assert.match(serene,/floor-plan-1br/);
   assert.match(serene,/floor-plan-2br/);

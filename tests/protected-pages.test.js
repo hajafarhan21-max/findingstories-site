@@ -38,7 +38,7 @@ test('Florence structure retains the complete flagship journey and isolated styl
 
 test('standard project output has no empty media slots, pathological section heights or unconditional optional CTAs',async()=>{
   const [generator,css,chelsea,serene]=await Promise.all([
-    readFile('scripts/generate-platform.mjs','utf8'),readFile('public/platform.css','utf8'),
+    readFile('platform/project-page.js','utf8'),readFile('public/platform.css','utf8'),
     readFile('public/projects-chelsea-residences.html','utf8'),readFile('public/projects-the-serene-sobha-central.html','utf8')
   ]);
   assert.doesNotMatch(css,/\.project-experience[^}]*min-height:\s*(?:[1-9]\d{3,}px|1000px)/);
