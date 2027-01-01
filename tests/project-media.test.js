@@ -10,7 +10,7 @@ import {approvedMedia} from '../platform/project-experience.js';
 import {materializeProjectMedia} from '../scripts/materialize-project-media.mjs';
 
 test('portfolio media is approved, project-specific, official and isolated',()=>{
-  assert.deepEqual(Object.keys(PROJECT_MEDIA).sort(),['mar-casa','olfah','sparklz-by-danube','terra-gardens','the-serene-sobha-central','w-residences-dubai-harbour','yas-riva']);
+  assert.deepEqual(Object.keys(PROJECT_MEDIA).sort(),['aya-beachfront-residences','dwtn-residences','eleve','inaura-downtown','jannat-midtown','mar-casa','olfah','park-five','rivage-by-deyaar','rosalia-residences','sparklz-by-danube','terra-gardens','the-serene-sobha-central','the-wilds-residences','w-residences-dubai-harbour','yas-riva']);
   for(const [slug,items] of Object.entries(PROJECT_MEDIA)){
     assert.ok(items.length>=1);
     assert.equal(approvedMedia(items).length,items.length);

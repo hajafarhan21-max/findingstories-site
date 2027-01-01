@@ -211,3 +211,7 @@ linear-gradient(25deg,transparent 0 62%,rgba(215,195,156,.22) 62.2% 62.8%,transp
   .listing-tools{display:grid;grid-template-columns:1fr 1fr}.announcement{font-size:.68rem}
   .footer-grid{grid-template-columns:1fr 1fr}.footer-grid>.footer-brand{grid-column:1/-1}
 }
+/* Project photos keep a steady shape on phones, and hero text stays readable over bright photos. */
+.project-gallery-grid img{height:auto;aspect-ratio:4/3}
+.residence-grid h3{font-family:var(--font-sans);font-size:1.2rem;font-weight:600}
+@media(max-width:620px){.project-hero:after{background:linear-gradient(0deg,rgba(12,12,10,.86),rgba(12,12,10,.62) 60%,rgba(12,12,10,.12))}}
