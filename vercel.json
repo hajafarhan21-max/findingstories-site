@@ -6,6 +6,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
       "source": "/damac-lagoons-sorento",
       "destination": "/damac-lagoons-sorento.html"
     },
