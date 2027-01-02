@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fixture } from './desk-db.mjs';
+import { whatsappAction,versions,destination } from '../api/_lib/crm/whatsapp.js';
+
+test('manual messaging: verified permission, opt-out, version, scope, review and link audit',async t=>{
+ const m='migrations/026_whatsapp_review';
+ const {sql,lead,agent,other,access}=await fixture(t,[m,m]);
+ const call=(action,v={},u=agent)=>whatsappAction(access(u),{lead:lead.id,action,...v});
+ assert.equal(Object.keys(versions).length,8);
+ assert.equal(destination('050 123 4567'),'971501234567');
+ assert.equal(destination('abc+971501234567'),null);
+ await sql`UPDATE leads SET phone='050 123 4567' WHERE id=${lead.id}`;
+ const v={key:'introduction',version:1},choice={allow:true,reference:'synthetic permission'};
+ assert.equal(await call('preference',choice),null);
+ await sql`UPDATE leads SET consent=true WHERE id=${lead.id}`;
+ assert.equal(await call('draft',v),undefined);
+ assert.ok(await call('preference',choice));assert.equal(await call('draft',{...v,version:9}),null);
+ const draft=await call('draft',v);
+ const text='Hello & welcome! + short question?',id=draft.id;
+ assert.equal(await call('link',{id}),null);assert.equal(await call('review',{id,text},other),null);
+ assert.ok(await call('review',{id,text,confirmed:true}));
+ await call('preference',{...choice,allow:false});assert.equal(await call('link',{id}),null);
+ await call('preference',choice);assert.equal(await call('link',{id}),null);
+ const next=await call('draft',v);
+ await call('review',{id:next.id,text,confirmed:true});
+ const result=await call('link',{id:next.id});
+ assert.equal(new URL(result.url).searchParams.get('text'),text);
+ assert.equal(await call('link',{id:next.id}),null);
+ const log=await sql`SELECT action FROM crm_audit_logs WHERE entity_id=${next.id}`;
+ assert.deepEqual(log.map(v=>v.action).sort(),['link_requested','reviewed']);
+});
