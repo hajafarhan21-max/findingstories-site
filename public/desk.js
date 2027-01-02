@@ -1,5 +1,6 @@
+import inbox from './desk-inbox.js';
 import { team } from './desk-team.js';
-const pages={Team:team};
+const pages={'Inbox':inbox,Team:team};
 const nav=document.querySelector('nav'),panel=document.querySelector('#panel'),status=document.querySelector('#message');
 const notify=v=>{status.textContent=v||'';};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -43,6 +44,7 @@ async function start(){
  }
  const me=await api('me');
  for(const label of Object.keys(pages)){
+  if(label==='Inbox'&&!me.permissions.some(p=>p.resource==='tasks'&&p.action==='view'))continue;
   if(label==='Team'&&!me.permissions.some(p=>p.resource==='users'&&p.action==='view'))continue;
   const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(()=>view(label));nav.append(b);
  }

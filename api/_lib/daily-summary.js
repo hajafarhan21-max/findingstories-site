@@ -1,3 +1,4 @@
+import { fillInbox } from './crm/inbox.js';
 import { timingSafeEqual } from 'node:crypto';
 import { database } from './db.js';
 import { json, method } from './http.js';
@@ -57,12 +58,13 @@ export function cronAuthorised(req, secret = process.env.CRON_SECRET) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** Called once a day by the Vercel schedule. Emails the owner only and changes no records. */
+/** Called once a day by the Vercel schedule. Refresh in-app receipts independently of the owner email. */
 export default async function dailySummary(req, res) {
   if (!method(req, res, ['GET'])) return;
   if (!cronAuthorised(req)) return json(res, 401, { error: 'Authentication required.' });
   try {
     const now = new Date();
+    try { await fillInbox(database(),null,now); } catch { console.error("Inbox refresh failed. Open the inbox to retry."); }
     await sendMail({ to: ownerInbox(), ...dailySummaryEmail(await loadDailySummary(database(), now), now) });
     return json(res, 200, { ok: true });
   } catch (error) {

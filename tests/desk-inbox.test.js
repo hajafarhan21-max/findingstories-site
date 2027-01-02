@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fixture } from './desk-db.mjs';
+import { fillInbox,receipts } from '../api/_lib/crm/inbox.js';
+
+test('retries, automatic and manual reminders, read isolation, cancellation and escalation',async t=>{
+ const m='migrations/024_sales_inbox';
+ const {sql,actor,agent,other,lead,access}=await fixture(t,[m,m]);
+ await sql`UPDATE crm_users SET reports_to=${actor.id} WHERE id=${agent.id}`;
+ await sql`UPDATE leads SET next_follow_up_at='2027-01-01 00:00:00+04' WHERE id=${lead.id}`;
+ const check=at=>fillInbox(sql,null,new Date(at));
+ assert.equal(await check('2026-12-31T19:59Z'),0);
+ assert.equal(await check('2026-12-31T20:00Z'),1);
+ assert.equal(await check('2026-12-31T20:00Z'),0);
+ const [item]=await receipts(access(agent));assert.ok(item);
+ assert.equal((await receipts(access(other),item.id)).length,0);
+ assert.equal((await receipts(access(agent),item.id)).length,1);
+ assert.ok((await receipts(access(agent)))[0].read_at);
+ assert.equal(await check('2027-01-01T20:00Z'),1);
+ assert.equal((await receipts(access(actor)))[0].kind,'escalation');
+ await sql`UPDATE crm_inbox SET available_at=NULL,lease_until='2027-01-01 20:05Z' WHERE id=${item.id}`;
+ assert.equal(await check('2027-01-01T20:01Z'),0);assert.equal(await check('2027-01-01T20:06Z'),1);
+ assert.equal((await sql`SELECT attempts FROM crm_inbox WHERE id=${item.id}`)[0].attempts,2);
+ await sql`UPDATE crm_users SET reports_to=null WHERE id=${agent.id}`;
+ assert.deepEqual(await receipts(access(actor)),[]);
+ await sql`UPDATE leads SET next_follow_up_at=NULL WHERE id=${lead.id}`;
+ assert.deepEqual(await receipts(access(agent)),[]);
+ await sql`INSERT INTO crm_tasks(title,lead_id,assignee_id,due_at) VALUES('Meeting',${lead.id},${agent.id},now()-interval '1 hour')`;
+ assert.equal(await fillInbox(sql,agent.id),1);
+ await sql`UPDATE crm_tasks SET completed_at=now() WHERE NOT automatic`;
+ assert.deepEqual(await receipts(access(agent)),[]);
+});
