@@ -1,0 +1,21 @@
+import {mkdir,writeFile} from 'node:fs/promises';import {resolve} from 'node:path';
+import {candidatesCsv,readProjectRegister,reviewProjectRegister} from '../data-sources/dld/project-register.js';
+import {VERIFIED_DEVELOPER_INVENTORY} from '../platform/developer-inventory.js';import {VERIFIED_PORTFOLIO} from '../platform/verified-portfolio.js';
+const args=Object.fromEntries(process.argv.slice(2).map(arg=>arg.replace(/^--/,'').split(/=(.*)/s).slice(0,2)));
+if(!args.file||!args.source||!args['data-through'])throw new Error('Usage: npm run dld:projects -- --file=/path/to/projects.csv --source=dld|datadubai --data-through=YYYY-MM-DD');
+const slugify=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const guides=VERIFIED_PORTFOLIO.filter(item=>item.emirate==='Dubai').map(item=>({slug:item.slug,name:item.name,statusSlug:item.statusSlug,handover:item.handover,guide:true}));
+// Directory records that have no guide of their own but do have a confirmed register number.
+const listed=VERIFIED_DEVELOPER_INVENTORY.map(item=>({slug:slugify(item.name),name:item.name,statusSlug:item.statusSlug,guide:false})).filter(item=>['regalia','tria'].includes(item.slug));
+const checkedOn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
+const register=await readProjectRegister(resolve(args.file));
+if(!register.projects.length)throw new Error('The register file holds no usable projects');
+const review=reviewProjectRegister(register.projects,[...guides,...listed],{dataThrough:args['data-through'],checkedOn,source:args.source});
+await mkdir('generated/project-register',{recursive:true});
+await writeFile('generated/project-register/review.json',`${JSON.stringify(review,null,2)}\n`);
+await writeFile('generated/project-register/candidates.csv',candidatesCsv(review.candidates));
+const count=status=>review.candidates.filter(item=>item.status===status).length;
+console.log(`Register rows: ${register.read} (${register.rejected} rejected, ${register.duplicates} duplicate)\nDifferences on site records: ${review.differences.length}`);
+for(const item of review.differences)console.log(`- ${item.siteName} [${item.registerNumber} ${item.registerName}] ${item.detail}`);
+for(const item of review.notFound)console.log(`- Not compared: ${item.name}. ${item.reason}`);
+console.log(`Not on the site: ${count('COMPLETED')} completed, ${count('OFF_PLAN')} off-plan\nReview only. Nothing was published.`);
