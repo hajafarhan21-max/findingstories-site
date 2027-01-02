@@ -1,3 +1,4 @@
+import advisor from '../_lib/crm/advisor.js';
 import inbox from '../_lib/crm/inbox.js';
 import team from '../_lib/crm/team.js';
 import workflow from '../_lib/crm/workflow.js';
@@ -14,7 +15,7 @@ import crmLaunch from '../_lib/crm/launch.js';
 import crmCampaigns from '../_lib/crm/campaigns.js';
 
 export default async function handler(req, res) {
-  const crmRoutes={inbox,team,workflow,me:crmMe,leads:crmLeads,tasks:crmTasks,opportunities:crmOpportunities,launch:crmLaunch,campaigns:crmCampaigns};
+  const crmRoutes={advisor,inbox,team,workflow,me:crmMe,leads:crmLeads,tasks:crmTasks,opportunities:crmOpportunities,launch:crmLaunch,campaigns:crmCampaigns};
   if(req.query?.crm&&crmRoutes[req.query.crm])return crmRoutes[req.query.crm](req,res);
   if (req.query?.view === 'revenue') return revenueHandler(req, res);
   if (req.query?.view === 'revenue-operations') return revenueOperationsSnapshot(req, res);
