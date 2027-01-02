@@ -7,6 +7,8 @@ dist/
 data-import/dld/current/*.csv
 data-import/dld/archive/*.csv
 data-import/dld/**/*.partial
+# Review lists from the projects register. This repository is public, so they stay out of it.
+generated/project-register/
 
 # Materialized from tracked text sources by scripts/materialize-florence-assets.mjs
 /public/assets/azizi-florence/amenities-background.webp

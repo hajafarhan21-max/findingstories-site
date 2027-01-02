@@ -13,6 +13,10 @@ A weekly, read-only comparison of official developer pages with the facts on the
 - Do not add new project pages or listings until the advertising permit question is settled. Report new launches instead.
 - Azizi Florence is checksum-protected and needs its own approval.
 
+## Projects register check
+
+Each week, also compare the site with the Dubai projects register. See `docs/project-register.md` for the command and sources. It reports differences and lists completed and off-plan projects that are not on the site. It is a prompt for a closer look: confirm every difference on the developer's own page before you propose a change, and never publish a listed project without Farhan's approval.
+
 ## Pages to check
 
 | Developer | Official pages | Access on 1 January 2027 |
