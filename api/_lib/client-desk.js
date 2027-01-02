@@ -15,7 +15,7 @@ export async function toClient({ sql, lead, kind, reference = '', message, invit
   if (!lead.email || !lead.consent || !evenIfStopped && await hasStopped(sql, lead.id)) return false;
   if (!await claimMessage(sql, lead.id, kind, reference)) return false;
   try {
-    await send({ to: lead.email, ...message, ...(invite && { icalEvent: invite }) });
+    await send({ from: { name: 'Finding Stories', address: process.env.GMAIL_SMTP_USER?.trim() || ownerInbox() }, replyTo: ownerInbox(), to: lead.email, ...message, ...(invite && { icalEvent: invite }) });
   } catch (error) {
     console.error('Client email failed:', reason(error));
     await quietly('Client email not marked', markFailed(sql, lead.id, kind, reference));

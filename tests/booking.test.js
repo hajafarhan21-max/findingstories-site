@@ -84,6 +84,7 @@ test('an enquiry becomes a booked call, then a booked meeting', async t => {
   assert.match(brief.text, /AED 1M to 2M[\s\S]*Would like to meet: Google Meet[\s\S]*book#owner\./);
   assert.match(confirmation.text, /Farhan will phone you on/);
   assert.match(confirmation.icalEvent.content, /METHOD:REQUEST/);
+  assert.equal(confirmation.replyTo, 'hajafarhan21@gmail.com');
   assert.doesNotMatch(confirmation.text, /book#owner|qualified/i);
 
   assert.equal((await post(client, 'meeting', { time: '2030-01-07T10:00:00Z', mode: 'in_person', place: 'A cafe' })).status, 400);

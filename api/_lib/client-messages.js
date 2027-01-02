@@ -67,20 +67,21 @@ export const nudge = (lead, link) => message(lead, 'Would a short call help? | F
   'You contacted us about buying a property, and we would still like to help. If you are ready to buy soon, Farhan can call you this week at a time you choose. Your private page also has answers to common questions.',
   { href: link, label: 'Open your private page' }, 'If now is not the right moment, there is nothing you need to do. We will not email you about this again.']);
 
-const contactLine = 'Something changed? Open your private page to cancel or choose another time, or reply to this email.';
+const contactLine = booking => booking.kind === 'call' ? 'Something changed? Open your private page to cancel or choose another time, or reply to this email.'
+  : 'Something changed? Open your private page to cancel, or reply to this email to agree another time.';
 const sitAt = booking => booking.mode === 'google_meet' ? 'Google Meet' : booking.place;
 
 /** 3. A call was chosen, or moved. */
 export const callBooked = (lead, booking, link) => message(lead, `${booking.moved ? 'New time for your call' : 'Your call is booked'}: ${dubaiDay(booking.starts_at)}, ${dubaiTime(booking.starts_at)}`, [
   `${booking.moved ? 'Your call has been moved.' : 'Your call is booked.'} Farhan will phone you on ${dubaiWhen(booking.starts_at)}, on the number you gave us. It takes about 15 to 20 minutes.`,
   PROMISE, { title: 'It helps to have these in mind:', list: ['What matters most to you in the property', 'Any areas you like or want to avoid', 'For a mortgage, whether a bank has given you an approval yet'] },
-  contactLine, { href: link, label: 'See or change your booking' }]);
+  contactLine(booking), { href: link, label: 'See or change your booking' }]);
 
 /** 4. The morning of a call or meeting. */
 export const reminder = (lead, booking, link) => message(lead, `Today at ${dubaiTime(booking.starts_at)}: your ${booking.kind} with Farhan`, [
   booking.kind === 'call' ? `A quick reminder that Farhan will phone you today at ${dubaiTime(booking.starts_at)} Dubai time.`
     : booking.mode === 'google_meet' ? `A quick reminder of your video meeting with Farhan today at ${dubaiTime(booking.starts_at)} Dubai time.` : `A quick reminder that you are meeting Farhan today at ${dubaiTime(booking.starts_at)} Dubai time, at ${booking.place}.`,
-  ...(booking.mode === 'google_meet' ? [{ href: booking.place, label: 'Join on Google Meet' }] : []), contactLine, { href: link, label: 'See or change your booking', quiet: true }]);
+  ...(booking.mode === 'google_meet' ? [{ href: booking.place, label: 'Join on Google Meet' }] : []), contactLine(booking), { href: link, label: 'See or change your booking', quiet: true }]);
 
 /** 5. Farhan rang and could not reach the client. */
 export const missedCall = (lead, link) => message(lead, 'Sorry we missed you | Finding Stories', [
@@ -90,7 +91,7 @@ export const missedCall = (lead, link) => message(lead, 'Sorry we missed you | F
 export const meetingBooked = (lead, booking, link) => message(lead, `${booking.moved ? 'New time for your meeting' : 'Your meeting is booked'}: ${dubaiDay(booking.starts_at)}, ${dubaiTime(booking.starts_at)}`, [
   `As agreed with Farhan, your ${booking.mode === 'google_meet' ? 'video meeting' : 'meeting'} is on ${dubaiWhen(booking.starts_at)}. Please allow up to an hour.`,
   booking.mode === 'google_meet' ? { href: booking.place, label: 'Join on Google Meet' } : `Where: ${booking.place}`,
-  `This is a consultation about your plans, budget and questions. You will not be asked to pay or sign anything.`, contactLine, { href: link, label: 'See or change your booking', quiet: true }]);
+  `This is a consultation about your plans, budget and questions. You will not be asked to pay or sign anything.`, contactLine(booking), { href: link, label: 'See or change your booking', quiet: true }]);
 
 /** 7. A booking was cancelled. */
 export const bookingCancelled = (lead, booking, link) => message(lead, `Your ${booking.kind} is cancelled | Finding Stories`, [
