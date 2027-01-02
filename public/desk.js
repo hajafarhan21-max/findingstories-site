@@ -1,7 +1,8 @@
+import whatsapp from './desk-whatsapp.js';
 import advisor from './desk-advisor.js';
 import inbox from './desk-inbox.js';
 import { team } from './desk-team.js';
-const pages={'Assistant':advisor,'Inbox':inbox,Team:team};
+const pages={'WhatsApp':whatsapp,'Assistant':advisor,'Inbox':inbox,Team:team};
 const nav=document.querySelector('nav'),panel=document.querySelector('#panel'),status=document.querySelector('#message');
 const notify=v=>{status.textContent=v||'';};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -45,6 +46,7 @@ async function start(){
  }
  const me=await api('me');
  for(const label of Object.keys(pages)){
+  if(label==='WhatsApp'&&!me.permissions.some(p=>p.resource==='leads'&&p.action==='edit'))continue;
   if(label==='Assistant'&&!me.permissions.some(p=>p.resource==='leads'&&p.action==='edit'))continue;
   if(label==='Inbox'&&!me.permissions.some(p=>p.resource==='tasks'&&p.action==='view'))continue;
   if(label==='Team'&&!me.permissions.some(p=>p.resource==='users'&&p.action==='view'))continue;
