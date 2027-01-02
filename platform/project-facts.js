@@ -44,10 +44,9 @@ export function stagePosition(project){return {'pre-launch':0,'new-launches':1,'
 
 // The same scene delivered twice, or a picture that suits a detail panel better than a full-width opening.
 const REPEATED=new Set(['terra-gardens-exterior-3','terra-gardens-lifestyle-2']);
-const NOT_AN_OPENER=new Set(['sparklz-by-danube-hero']);
 export function photoPlan(project){
   const photos=project.media.filter(item=>['hero','exterior','interior','amenity','lifestyle'].includes(item.kind)&&item.sha256&&!REPEATED.has(item.id));
-  const hero=photos.find(item=>item.kind==='hero'&&!NOT_AN_OPENER.has(item.id))??photos.find(item=>item.kind!=='hero')??null;
+  const hero=photos.find(item=>item.kind==='hero')??photos.find(item=>item.kind!=='hero')??null;
   const rest=photos.filter(item=>item!==hero);
   const overview=[];
   for(const kind of ['exterior','interior','amenity','lifestyle','hero'])if(overview.length<3){const item=rest.find(photo=>photo.kind===kind);if(item)overview.push(item)}
