@@ -120,7 +120,7 @@ export function ownerBrief(lead, booking, event) {
       ...(ending ? ['The time is free again. The client can choose a new one.'] : [
         { title: 'WHAT THEY TOLD US', list: [...row('Budget', lead.budget), ...row('Cash or mortgage', lead.payment_method), ...row('Wants to buy', lead.purchase_timeline), ...row('Purpose', lead.purpose), ...row('Property', [lead.bedrooms, lead.property_type].filter(Boolean).join(', ')), ...row('Area', lead.preferred_areas || lead.acquisition_area), ...row('Came from', lead.acquisition_project || lead.landing_page), ...row('Their message', lead.additional_requirements), ...row('Note with the booking', booking.note)] },
         ...(booking.kind === 'call' ? [
-          ...(lead.qualification_summary ? [`AI SUMMARY (check it on the call)\n${lead.qualification_summary}`] : []), ...(lead.call_opener ? [`SUGGESTED OPENING\n${lead.call_opener}`] : []),
+          ...(lead.qualification_summary ? [`AI SUMMARY OF THE FIRST ENQUIRY (the answers above are newer)\n${lead.qualification_summary}`] : []), ...(lead.call_opener ? [`SUGGESTED OPENING\n${lead.call_opener}`] : []),
           { title: 'AGREE ON THE CALL', list: ['What matters most, and what would stop them buying', lead.payment_method && /mortgage/i.test(lead.payment_method) ? 'Whether a bank has approved them, and for how much' : 'Whether the funds are ready, and in which country', 'Who else decides with them', 'The meeting: Google Meet or in person, with a day and time'] },
           'After the call, use this button to book the meeting or to offer a new time if they did not answer. The client is told for you.',
         ] : [`${booking.mode === 'google_meet' ? 'Google Meet' : 'Place'}: ${booking.place}`]),
