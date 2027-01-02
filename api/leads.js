@@ -1,6 +1,8 @@
 import { waitUntil } from '@vercel/functions';
+import { bookingPath, clientDeskOpen } from './_lib/booking-token.js';
 import { database } from './_lib/db.js';
 import { clientIp, json, method, parseJson, rateLimit } from './_lib/http.js';
+import { leadReadiness } from './_lib/lead-readiness.js';
 import { leadSchema, missingFlorenceQualification, safeText } from './_lib/validation.js';
 import { persistRespondAndSchedule, qualifySavedLead } from './_lib/workflow.js';
 
@@ -114,7 +116,8 @@ export default async function handler(req, res) {
       lead:attributedLead,
       persist: value => persistLead(sql, value),
       respond: saved => json(res, saved.duplicate ? 200 : 201, { ok: true, duplicate: saved.duplicate,
-        message: 'Thank you. Haja and the Finding Stories team will review your requirement.' }),
+        message: 'Thank you. Haja and the Finding Stories team will review your requirement.',
+        ...(clientDeskOpen() && leadReadiness(attributedLead).buyer && { next_url: bookingPath(saved.id, 'client') }) }),
       schedule: scheduleQualification,
       background: saved => runPostPersistence({ saved, lead:attributedLead, project:attributedProject, sql })
     });

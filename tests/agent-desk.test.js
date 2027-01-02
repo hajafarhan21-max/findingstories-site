@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { leadReadiness } from '../api/_lib/lead-readiness.js';
 import { leadNotification } from '../api/_lib/lead-notification.js';
-import { leadAutoReply, sendLeadAutoReply } from '../api/_lib/lead-auto-reply.js';
+import { firstReply } from '../api/_lib/client-messages.js';
+import { sendLeadAutoReply } from '../api/_lib/lead-auto-reply.js';
 import dailySummary, { cronAuthorised, dailySummaryEmail, loadDailySummary } from '../api/_lib/daily-summary.js';
 
 const tag = db => async (parts, ...values) => (await db.query(parts.reduce((text, part, i) => `${text}$${i}${part}`), values)).rows;
@@ -26,23 +27,27 @@ test('the owner alert marks qualified leads and carries a WhatsApp draft', () =>
 });
 
 test('the automatic reply stays off unless switched on, and goes out once per address', async () => {
-  const sent = [], send = async message => sent.push(message), none = async () => [], repeat = async () => [{}];
-  const on = { LEAD_AUTO_REPLY: 'on' };
-  await sendLeadAutoReply({ saved, lead: ready, sql: none, env: {}, send });
-  await sendLeadAutoReply({ saved, lead: { ...ready, email: '' }, sql: none, env: on, send });
-  await sendLeadAutoReply({ saved, lead: { ...ready, consent: false }, sql: none, env: on, send });
-  await sendLeadAutoReply({ saved, lead: ready, sql: repeat, env: on, send });
+  const sent = [], send = async message => sent.push(message);
+  // Answers the three checks before a send: an earlier enquiry, a stop request, and the one-time claim.
+  const sql = ({ earlier = [] } = {}) => async parts => /FROM leads/.test(parts[0]) ? earlier : /INSERT INTO client_messages/.test(parts[0]) ? [{}] : [];
+  const on = { LEAD_AUTO_REPLY: 'on', SESSION_SECRET: 'x'.repeat(40) };
+  await sendLeadAutoReply({ saved, lead: ready, sql: sql(), env: { ...on, LEAD_AUTO_REPLY: undefined }, send });
+  await sendLeadAutoReply({ saved, lead: { ...ready, email: '' }, sql: sql(), env: on, send });
+  await sendLeadAutoReply({ saved, lead: { ...ready, consent: false }, sql: sql(), env: on, send });
+  await sendLeadAutoReply({ saved, lead: ready, sql: sql({ earlier: [{}] }), env: on, send });
+  await sendLeadAutoReply({ saved, lead: ready, sql: sql(), env: { ...on, VERCEL_ENV: 'preview' }, send });
   assert.equal(sent.length, 0);
-  await sendLeadAutoReply({ saved, lead: ready, sql: none, env: on, send });
+  await sendLeadAutoReply({ saved, lead: ready, sql: sql(), env: on, send });
   assert.equal(sent[0].to, 'buyer@example.com');
+  assert.match(sent[0].text, /https:\/\/www\.finding-stories\.com\/book#client\./);
 });
 
 test('the automatic reply asks only for missing details and never repeats an unsafe name', () => {
-  const reply = leadAutoReply({ ...ready, budget: '', name: 'Win cash http://spam.example' });
+  const reply = firstReply({ ...ready, budget: '', name: 'Win cash http://spam.example', preferred_areas: 'call +971500000000 now' }, 'https://example.com/book');
   assert.match(reply.text, /^Hello,\n/);
   assert.match(reply.text, /What budget/);
-  assert.doesNotMatch(reply.text, /spam|cash or with a mortgage|LLC|licensed|registered/i);
-  assert.doesNotMatch(leadAutoReply(ready).text, /it would help to know/);
+  assert.doesNotMatch(reply.text + reply.html, /spam|500000000|cash or with a mortgage|LLC|licensed|registered/i);
+  assert.doesNotMatch(firstReply(ready, 'https://example.com/book').text, /it would help to know/);
 });
 
 test('the daily summary lists real work and hides tests', async t => {

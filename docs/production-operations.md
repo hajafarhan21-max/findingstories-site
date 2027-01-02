@@ -22,3 +22,18 @@ Before deploying the revenue-funnel fixes, manually apply `database/migrations/0
 - `CRON_SECRET`: required for the daily summary at `/api/acquisition?route=daily-summary`, which Vercel calls once a day between 7 and 8 AM Dubai time. It includes visitor, page view and WhatsApp tap counts for the last 24 hours. Without it the route refuses every request.
 - `LEAD_AUTO_REPLY`: set to `on` to email each new enquirer one confirmation. Any other value keeps it off.
 - Qualified means budget, cash or mortgage, and a call are confirmed, with a buying date within 30 days (`api/_lib/lead-readiness.js`).
+
+## Client desk: from enquiry to booked meeting
+
+`LEAD_AUTO_REPLY=on` switches on everything the site does with a client by itself. With any other value no client email is sent, no call times are offered and `/api/acquisition?route=booking` answers 503.
+
+1. An enquiry from a buyer returns a private link (`/book#…`), and the same link is emailed if an address was given.
+2. The page asks for missing answers. Qualified clients choose a call time. Hours are in `api/_lib/booking-times.js`.
+3. Farhan gets a brief with an owner link, used after the call to book the meeting (Google Meet or in person) or to offer a new time.
+4. The daily schedule sends reminders on the day, and one nudge to people who did not choose a time.
+
+- `MEETING_MEET_LINK`: the Google Meet link offered by default on the owner page.
+- `CLIENT_ANSWERS`: JSON list of `{"q","a"}` shown on the private page. Kept out of this public repository.
+- The tables in `database/migrations/023_bookings.sql` are created on first use if the migration was not applied.
+- The wording is in `api/_lib/client-messages.js`. A client can stop emails on the page; only messages about their own booking still go out.
+- Links are signed with `SESSION_SECRET`. Changing it cancels every link already sent.
