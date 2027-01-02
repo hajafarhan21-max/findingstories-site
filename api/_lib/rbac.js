@@ -14,7 +14,7 @@ export async function visibleUserIds(sql, identity) {
   if (identity.role === 'PROPERTY_ADVISOR') return [identity.id];
   const rows = await sql`WITH RECURSIVE reports AS (
     SELECT id FROM crm_users WHERE id=${identity.id}
-    UNION ALL SELECT u.id FROM crm_users u JOIN reports r ON u.reports_to=r.id WHERE u.active=TRUE
+    UNION SELECT u.id FROM crm_users u JOIN reports r ON u.reports_to=r.id WHERE u.active=TRUE
   ) SELECT id FROM reports`;
   return rows.map(row => row.id);
 }

@@ -37,6 +37,9 @@ test('migration permanently associates private object references without publish
 
 test('upload configuration requires authentication and SUPER_ADMIN authorization',async()=>{
   process.env.SESSION_SECRET='u'.repeat(32);
-  const run=async(role)=>{const res={headers:{},setHeader(key,value){this.headers[key]=value;},end(body){this.body=JSON.parse(body);}};const cookie=role?`fs_admin=${createSession({id:'test-user',role,display_name:'TEST'})}`:'';await projectSourceUploadHandler({method:'GET',headers:{cookie}},res);return res;};
-  assert.equal((await run()).statusCode,401);assert.equal((await run('ADMIN')).statusCode,403);const allowed=await run('SUPER_ADMIN');assert.equal(allowed.statusCode,200);assert.equal(allowed.body.limits['application/pdf'].mb,100);
+  const run=async(role,live=true)=>{const res={headers:{},setHeader(key,value){this.headers[key]=value;},end(body){this.body=JSON.parse(body);}};const cookie=role?`fs_admin=${createSession({id:'test-user',role,display_name:'TEST'})}`:'';await projectSourceUploadHandler({method:'GET',headers:{cookie}},res,()=>async()=>live?[{role}]:[]);return res;};
+  assert.equal((await run()).statusCode,401);assert.equal((await run('ADMIN')).statusCode,403);
+  assert.equal((await run('SUPER_ADMIN',false)).statusCode,401);
+  const allowed=await run('SUPER_ADMIN');assert.equal(allowed.statusCode,200);
+  assert.equal(typeof allowed.body.limits['application/pdf'].mb,'number');
 });

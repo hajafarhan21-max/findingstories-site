@@ -1,4 +1,4 @@
-import { isAdmin, isSameOrigin } from './auth.js';
+import { authenticate, isAdmin, isSameOrigin } from './auth.js';
 import { database, ensureSchema } from './db.js';
 import { json, method, parseJson } from './http.js';
 import { recommendationFingerprint } from './revenue-agent.js';
@@ -75,6 +75,8 @@ export default async function handler(req, res) {
   if (req.method === 'PATCH' && !isSameOrigin(req)) return json(res,403,{ error:'Same-origin request required.' });
   try {
     const sql=database();
+    if (!await authenticate(req,sql)) return json(res,401,{error:'Please sign in again.'});
+
     if (req.method === 'PATCH') { await ensureSchema(); const parsed=actionSchema.safeParse(parseJson(req)); if (!parsed.success) return json(res,400,{ error:'Invalid action update.' }); const result=await mutate(sql,parsed.data); return json(res,result.status,result.body); }
     const candidates=await sql`SELECT * FROM leads WHERE is_test=FALSE AND consent=TRUE ORDER BY updated_at DESC LIMIT 250`;
     const executions=await sql`SELECT * FROM follow_up_executions WHERE is_test=FALSE ORDER BY updated_at DESC LIMIT 500`;

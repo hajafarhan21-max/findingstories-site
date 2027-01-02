@@ -10,7 +10,7 @@ export function createPasswordChange({ form, message, fetchFn = (...args) => fet
       const response = await fetchFn('/api/admin/login', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ current_password, new_password }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { message.textContent = data.error || 'The password was not changed.'; return false; }
-      form.reset(); message.textContent = 'Password changed. Use the new one next time you sign in.'; return true;
+      form.reset(); message.textContent = 'Password changed. Reload to sign in again.'; return true;
     } catch {
       message.textContent = 'No answer from the server. Sign out and check which password works before trying again.'; return false;
     } finally { pending = false; }
