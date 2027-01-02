@@ -1,4 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
+import { clientDeskOpen } from './booking-token.js';
+import { sendMorningMessages } from './client-desk.js';
 import { database } from './db.js';
 import { json, method } from './http.js';
 import { leadReadiness } from './lead-readiness.js';
@@ -71,14 +73,21 @@ export function cronAuthorised(req, secret = process.env.CRON_SECRET) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** Called once a day by the Vercel schedule. Emails the owner only and changes no records. */
+/** Called once a day by the Vercel schedule. Emails the owner, and clients only while the client desk is switched on. */
 export default async function dailySummary(req, res) {
   if (!method(req, res, ['GET'])) return;
   if (!cronAuthorised(req)) return json(res, 401, { error: 'Authentication required.' });
+  const now = new Date();
+  let clients = { skipped: true };
+  if (clientDeskOpen()) {
+    try { clients = await sendMorningMessages({ sql: database(), now, send: sendMail }); } catch (error) {
+      console.error('Morning client messages failed:', error instanceof Error ? error.message : 'unknown');
+      clients = { error: true };
+    }
+  }
   try {
-    const now = new Date();
     await sendMail({ to: ownerInbox(), ...dailySummaryEmail(await loadDailySummary(database(), now), now) });
-    return json(res, 200, { ok: true });
+    return json(res, 200, { ok: true, clients });
   } catch (error) {
     console.error('Daily summary failed:', error instanceof Error ? error.message : 'unknown');
     return json(res, 500, { error: 'Daily summary could not be sent.' });
