@@ -19,6 +19,6 @@ Before deploying the revenue-funnel fixes, manually apply `database/migrations/0
 
 ## Assistant desk
 
-- `CRON_SECRET`: required for the daily summary at `/api/acquisition?route=daily-summary`, which Vercel calls once a day between 7 and 8 AM Dubai time. Without it the route refuses every request.
+- `CRON_SECRET`: required for the daily summary at `/api/acquisition?route=daily-summary`, which Vercel calls once a day between 7 and 8 AM Dubai time. It includes visitor, page view and WhatsApp tap counts for the last 24 hours. Without it the route refuses every request.
 - `LEAD_AUTO_REPLY`: set to `on` to email each new enquirer one confirmation. Any other value keeps it off.
 - Qualified means budget, cash or mortgage, and a call are confirmed, with a buying date within 30 days (`api/_lib/lead-readiness.js`).

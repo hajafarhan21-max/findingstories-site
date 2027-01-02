@@ -22,10 +22,23 @@ export async function loadDailySummary(sql, now = new Date()) {
   const tasks = await sql`SELECT t.title,t.due_at,l.name FROM crm_tasks t LEFT JOIN leads l ON l.id=t.lead_id
     WHERE t.is_test=FALSE AND NOT t.automatic AND t.completed_at IS NULL AND t.cancelled_at IS NULL AND (l.id IS NULL OR l.is_test=FALSE)
       AND t.due_at<(date_trunc('day',${at}::timestamptz AT TIME ZONE 'Asia/Dubai')+INTERVAL '1 day') AT TIME ZONE 'Asia/Dubai' ORDER BY t.due_at`;
-  return { leads, tasks };
+  const pages = await sql`SELECT page_url,COUNT(*) FILTER (WHERE event_type='page_view')::int AS views,COUNT(*) FILTER (WHERE event_type='whatsapp')::int AS whatsapp
+    FROM acquisition_events WHERE is_test=FALSE AND event_type IN ('page_view','whatsapp') AND created_at>${at}::timestamptz-INTERVAL '24 hours' GROUP BY page_url ORDER BY views DESC,page_url`;
+  const sources = await sql`SELECT coalesce(source,'unknown') AS source,COUNT(DISTINCT visitor_id)::int AS visitors FROM acquisition_events
+    WHERE is_test=FALSE AND event_type='page_view' AND coalesce(source,'')<>'internal' AND created_at>${at}::timestamptz-INTERVAL '24 hours' GROUP BY 1 ORDER BY 2 DESC,1`;
+  const [{ visitors }] = await sql`SELECT COUNT(DISTINCT visitor_id)::int AS visitors FROM acquisition_events
+    WHERE is_test=FALSE AND event_type='page_view' AND created_at>${at}::timestamptz-INTERVAL '24 hours'`;
+  return { leads, tasks, visits: { visitors, pages, sources } };
 }
 
-export function dailySummaryEmail({ leads, tasks }, now = new Date()) {
+function websiteLines({ visitors, pages, sources }) {
+  const sum = key => pages.reduce((total, page) => total + page[key], 0);
+  return [`WEBSITE, LAST 24 HOURS\nVisitors: ${visitors}, page views: ${sum('views')}, WhatsApp taps: ${sum('whatsapp')}`,
+    pages.length && `Most viewed: ${pages.slice(0, 5).map(page => `${page.page_url} (${page.views})`).join(', ')}`,
+    sources.length && `Came from: ${sources.map(item => `${item.source} (${item.visitors})`).join(', ')}`].filter(Boolean).join('\n');
+}
+
+export function dailySummaryEmail({ leads, tasks, visits }, now = new Date()) {
   const open = leads.filter(lead => !['booked', 'converted', 'lost'].includes(lead.status));
   const list = (title, items, line) => items.length
     ? `${title} (${items.length})\n${items.slice(0, LIST_LIMIT).map(item => `- ${line(item)}`).join('\n')}${items.length > LIST_LIMIT ? `\n- and ${items.length - LIST_LIMIT} more in the CRM` : ''}`
@@ -45,6 +58,7 @@ export function dailySummaryEmail({ leads, tasks }, now = new Date()) {
       lead.meeting_soon && { lead, type: 'meeting', at: lead.meeting_at }, lead.visit_soon && { lead, type: 'site visit', at: lead.site_visit_at }
     ]).filter(Boolean), item => `${item.type}, ${when(item.at)}: ${describe(item.lead)}`),
     list('TASKS DUE', tasks, task => `${task.title}${task.name ? ` (${task.name})` : ''} · due ${when(task.due_at)}`),
+    websiteLines(visits),
     `PIPELINE\n${stages || 'No leads in the CRM yet.'}`,
     'Open the CRM: https://www.finding-stories.com/admin.html'
   ].join('\n\n');
