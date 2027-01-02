@@ -1,3 +1,4 @@
+import { downloads } from './desk-download.js';
 export function grid(e,{columns,rows}){
  return `<div class="scroll" tabindex="0"><table><thead><tr>${columns.map(([,name])=>`<th>${e(name)}</th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr>${columns.map(([key])=>`<td>${e(r[key]??'Unknown')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -31,6 +32,7 @@ export default async function reports(ctx){
     <p>Current ownership and current verified records, limited to leads captured in these Dubai dates. Count reservations on the reservation date, deposits when paid and revenue on recognition. Earlier history before migration 022 may be missing. ${t.incomplete} leads lack a creation event in the period.</p>
     <div id="export-actions"></div></article>
     <article><h2>Lead detail · ${t.count} rows</h2>${grid(e,data)}</article>`;
+  downloads(ctx,data);
  };
  use('report',run);
  await run(Object.fromEntries(new window.FormData(panel.querySelector('form'))));
