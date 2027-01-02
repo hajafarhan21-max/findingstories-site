@@ -1,4 +1,4 @@
-import { isAdmin, isSameOrigin } from './auth.js';
+import { authenticate, isAdmin, isSameOrigin } from './auth.js';
 import { activateBinghattiInventory, binghattiActivationStatus } from './binghatti-import.js';
 import { database } from './db.js';
 import { json, method } from './http.js';
@@ -18,6 +18,8 @@ export default async function inventoryActivationHandler(req, res) {
     // lead/revenue data. Re-running the complete migration sequence here can
     // exhaust a serverless request before the two idempotent upserts begin.
     const sql = database();
+    if (!await authenticate(req,sql)) return json(res,401,{error:'Please sign in again.'});
+
     const current = await binghattiActivationStatus(sql);
     if (req.method === 'GET') return json(res, 200, safeResult(current));
     if (current.activated) return json(res, 410, { ...safeResult(current), error: 'This one-time activation is permanently disabled.' });

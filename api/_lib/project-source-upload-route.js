@@ -1,14 +1,16 @@
+import { database } from './db.js';
 import { handleUpload } from '@vercel/blob/client';
 import { del } from '@vercel/blob';
-import { sessionIdentity, isSameOrigin } from './auth.js';
+import { authenticate, sessionIdentity, isSameOrigin } from './auth.js';
 import { json, method, parseJson } from './http.js';
 import { PROJECT_SOURCE_LIMITS, PROJECT_SOURCE_PREFIX, sourceUploadConfig } from './project-source-files.js';
 
-export default async function projectSourceUploadHandler(req,res){
+export default async function projectSourceUploadHandler(req,res,connect=database){
   if(!method(req,res,['GET','POST','DELETE']))return;
   const identity=sessionIdentity(req);
   if(!identity)return json(res,401,{error:'Authentication required.'});
   if(identity.role!=='SUPER_ADMIN')return json(res,403,{error:'SUPER_ADMIN permission required.'});
+  if(!await authenticate(req,connect()))return json(res,401,{error:'Sign in again.'});
   if(req.method==='GET')return json(res,200,sourceUploadConfig());
   if(req.method==='DELETE'){
     if(!isSameOrigin(req))return json(res,403,{error:'Same-origin request required.'});

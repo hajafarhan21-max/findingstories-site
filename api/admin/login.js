@@ -1,4 +1,4 @@
-import { createSession, sessionIdentity } from '../_lib/auth.js';
+import { issueSession, sessionIdentity, authenticate } from '../_lib/auth.js';
 import { database } from '../_lib/db.js';
 import { verifyPassword } from '../_lib/password.js';
 import { changePassword } from '../_lib/password-change.js';
@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const started = Date.now();
   if (!method(req, res, ['GET', 'POST', 'PATCH'])) return;
   if (req.method === 'GET') {
-    const authenticated = Boolean(sessionIdentity(req));
+    const authenticated = Boolean(sessionIdentity(req) && await authenticate(req,database()));
     return json(res, authenticated ? 200 : 401, { authenticated });
   }
   if (req.method === 'PATCH') return changePassword(req, res, database);
@@ -20,8 +20,9 @@ export default async function handler(req, res) {
   const user=users[0]; const valid=Boolean(user?.active) && await verifyPassword(body.password,user?.password_hash);
   await sql`INSERT INTO crm_login_audit(user_id,email,succeeded,ip_address,user_agent) VALUES(${user?.id||null},${email},${valid},${clientIp(req)},${String(req.headers['user-agent']||'').slice(0,500)})`;
   if (!valid) return json(res, 401, { error: 'Invalid credentials.' });
-  await sql`UPDATE crm_users SET last_login_at=NOW() WHERE id=${user.id}`;
-  res.setHeader('Set-Cookie', `fs_admin=${createSession(user)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`);
+  const token=await issueSession(sql,user);
+  if(!token)return json(res,401,{error:'Please sign in again.'});
+  res.setHeader('Set-Cookie', `fs_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`);
   res.setHeader('Server-Timing', `auth;dur=${Date.now() - started}`);
   json(res, 200, { ok: true, user:{id:user.id,display_name:user.display_name,role:user.role} });
 }

@@ -380,6 +380,10 @@ async function load() {
     if(me.ok){
       currentRole=(await me.json()).user.role;
       crm.classList.add('scoped-sales');
+      if(!document.querySelector('#desk-route')){
+        const desk=document.createElement('a');desk.id='desk-route';desk.href='/desk.html';desk.textContent='Sales desk';
+        crm.prepend(desk);
+      }
       login.classList.add('hidden'); crm.classList.remove('hidden');
       if(!['#pipeline','#calendar','#tasks'].includes(location.hash)) location.hash='pipeline';
       else handleCrmRouteChange();

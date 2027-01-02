@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { createSession } from '../api/_lib/auth.js';
+import { createSession, digest, sessionIdentity } from '../api/_lib/auth.js';
 import { changePassword } from '../api/_lib/password-change.js';
 import { hashPassword, verifyPassword } from '../api/_lib/password.js';
 import { createPasswordChange } from '../public/admin-password.js';
@@ -17,7 +17,7 @@ test('a signed-in user can change only their own password', async t => {
   t.after(async () => { await db.close(); if (previous === undefined) delete process.env.SESSION_SECRET; else process.env.SESSION_SECRET = previous; });
   const migration = await readFile('database/migrations/010_crm_foundation.sql', 'utf8');
   const table = name => migration.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${name} \\([\\s\\S]*?\\n\\);`))[0];
-  await db.exec(table('crm_users') + table('crm_audit_logs'));
+  await db.exec(table('crm_users') + table('crm_sessions') + table('crm_audit_logs'));
   const oldHash = await hashPassword(OLD);
   for (const [i, id] of ids.entries()) await db.query(`INSERT INTO crm_users(id,email,display_name,role,password_hash,password_changed_at) VALUES($1,$2,'Test','SUPER_ADMIN',$3,'2026-01-01')`, [id, `user${i}@example.com`, oldHash]);
   const sql = async (parts, ...values) => (await db.query(parts.reduce((text, part, i) => `${text}$${i}${part}`), values)).rows;
@@ -25,6 +25,7 @@ test('a signed-in user can change only their own password', async t => {
   const call = async (id, body, headers = {}) => {
     const res = { setHeader() {}, end(text) { this.body = JSON.parse(text); } };
     const cookie = id ? `fs_admin=${createSession({ id, role: 'SUPER_ADMIN', display_name: 'Test' })}` : '';
+    if(id)await db.query("INSERT INTO crm_sessions(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 hour')",[id,digest(sessionIdentity({headers:{cookie}}).sid)]);
     await changePassword({ method: 'PATCH', headers: { host: 'www.finding-stories.com', origin: 'https://www.finding-stories.com', cookie, ...headers }, body }, res, () => sql);
     return res;
   };

@@ -1,0 +1,19 @@
+:root{font:16px/1.5 system-ui;color:#162e33;background:#f5f6f2;--deep:#12383a;--line:#dce4df;--muted:#526965}
+*{box-sizing:border-box}body{margin:0}header,nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--deep);color:white;padding:19px max(5vw,18px);justify-content:space-between}header strong{font:bold 1.4rem Georgia}header a{color:#f4ddaa}
+main{max-width:1120px;padding:22px 18px 70px;margin:auto}h1{font:normal clamp(2rem,6vw,3.4rem) Georgia;margin:14px 0 22px}
+h2{font-size:1.16rem;margin:0 0 14px}h3,p{margin:8px 0}a{color:var(--deep)}p,small{color:var(--muted);overflow-wrap:anywhere}
+button,input,select,textarea,.btn{font:inherit;border-radius:7px;padding:10px 14px;max-width:100%;min-height:44px}
+button,.btn{background:var(--deep);color:white;border:1px solid var(--deep);font-weight:600;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}button.alt,nav button{background:white;color:var(--deep);border-color:var(--line)}
+nav button[aria-current=true]{background:var(--deep);color:white}nav{gap:6px}nav button{font-size:.92rem}
+input,select,textarea{width:100%;background:white;border:1px solid #a2b5b0;color:inherit}textarea{min-height:145px}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:14px}label{font-size:.92rem;font-weight:550;display:grid;gap:4px;flex:1 1 168px;min-width:0}
+label input,label select,label textarea{font-size:1rem;font-weight:400}
+article,details,.sheet{margin:15px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:20px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:14px}details small{display:block;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}.grid article{margin:0}
+#message:not(:empty){border-left:4px solid #b28844;background:#fffaed;color:#623e18;padding:10px 14px}
+.full{flex-basis:100%}button:focus-visible,a:focus-visible{outline:3px solid #c58b24;outline-offset:2px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+@media(max-width:550px){main{padding:10px 14px}article,details{padding:15px}header{font-size:.85rem}nav button{padding:8px}form>*{flex-basis:100%}}

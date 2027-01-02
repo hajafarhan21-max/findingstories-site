@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sessionIdentity, isSameOrigin } from './auth.js';
+import { authenticate, sessionIdentity, isSameOrigin } from './auth.js';
 import { database } from './db.js';
 import { json, method, parseJson } from './http.js';
 import { ingestProject, reviewIngestion } from './project-ingestion.js';
@@ -21,6 +21,8 @@ export default async function projectIngestionHandler(req,res) {
   if(req.method!=='GET'&&!isSameOrigin(req))return json(res,403,{error:'Same-origin request required.'});
   try {
     const sql=database();
+  if(!await authenticate(req,database()))return json(res,401,{error:'Sign in again.'});
+
     if(req.method==='GET') {
       const rows=await sql`SELECT i.id,i.status,i.import_kind,i.is_test,i.issues,i.created_at,i.reviewed_at,p.developer,p.name AS project,p.availability_mode,p.emirate,p.area,p.construction_status,p.launch_date,p.handover,p.payment_plan_summary,p.eoi_amount,p.eoi_type,p.booking_amount,p.campaign_status,p.active,
         (SELECT COUNT(*)::int FROM property_inventory x WHERE x.ingestion_id=i.id) AS inventory_count,
