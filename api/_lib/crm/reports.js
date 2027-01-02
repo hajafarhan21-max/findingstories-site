@@ -1,3 +1,4 @@
+import { digest } from '../auth.js';
 import { z } from 'zod';
 import { authorize } from '../crm-access.js';
 import { hasPermission } from '../rbac.js';
@@ -34,6 +35,7 @@ export function summarize(rows){
  for(const r of rows)distribution.set(r.stage,(distribution.get(r.stage)||0)+1);
  return {totals,distribution:[...distribution]};
 }
+export const signatureOf = data => digest(JSON.stringify([data.filters,data.columns,data.rows,data.totals]));
 export async function reportData(a,raw){
  const f=reportInput.parse(raw),{sql,visibleIds}=a;
  if(f.user&&visibleIds!==null&&!visibleIds.includes(f.user))return null;
@@ -108,6 +110,7 @@ export default async function reports(req,res){
   const result=await reportData(a,v);
   if(!result)return json(res,403,{error:'Owner outside report scope.'});
   if(result.tooLarge)return json(res,413,{error:'More than 2,000 leads. Choose a shorter date range or add a filter.'});
-  return json(res,200,result);
+  return json(res,200,{...result,fingerprint:signatureOf(result),
+   canExport:await hasPermission(a.sql,a.identity,'exports','export')});
  }catch(e){return json(res,e instanceof z.ZodError?400:503,{error:'Use valid Dubai dates, up to 366 days, and check reporting setup.'});}
 }

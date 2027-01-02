@@ -17,3 +17,19 @@ summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:14px}
 .full{flex-basis:100%}button:focus-visible,a:focus-visible{outline:3px solid #c58b24;outline-offset:2px}
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
 @media(max-width:550px){main{padding:10px 14px}article,details{padding:15px}header{font-size:.85rem}nav button{padding:8px}form>*{flex-basis:100%}}
+article{margin:16px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:20px;overflow-wrap:anywhere;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:15px}.grid>article{margin-bottom:0}
+.scroll{overflow:auto;max-height:65vh}.full{flex-basis:100%}
+nav button[aria-current=true]{background:var(--deep);color:white}.row meter{flex:1;min-width:100px;accent-color:#20685a}
+th{background:#eef3f0;position:sticky;top:0}.row strong{min-width:150px}.row span{font-variant-numeric:tabular-nums}
+details summary{padding:6px}.alt{background:white;color:var(--deep);border-color:var(--line)}
+@page{size:A4 landscape;margin:9mm}
+@media print{
+ header,nav,main>h1,#message,#panel>article,#export-actions button{display:none!important}
+ body:not(:has([data-export])) main{display:none}
+ main{max-width:none;padding:0}body{background:white;font-size:9pt;color:black}
+ .scroll{max-height:none;overflow:visible}th,td{font-size:6.6pt;padding:2pt;white-space:normal;overflow-wrap:anywhere;position:static}
+ tr,.grid,article:not(:last-child){break-inside:avoid}thead{display:table-header-group}
+ article{padding:6px;border:0;margin:0}table{table-layout:fixed}h2{font-size:12pt}
+ [data-export]::before{content:'Finding Stories · Internal sales report · ' attr(data-export);font-size:9pt}
+}
