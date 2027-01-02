@@ -48,7 +48,7 @@ test('the automatic reply asks only for missing details and never repeats an uns
 test('the daily summary lists real work and hides tests', async t => {
   const db = new PGlite();
   t.after(() => db.close());
-  for (const file of ['schema', 'migrations/007_acquisition', 'migrations/010_crm_foundation', 'migrations/018_azizi_florence_funnel', 'migrations/022_sales_workflow']) await db.exec((await readFile(`database/${file}.sql`, 'utf8')).split('\\ir')[0]);
+  for (const file of ['schema', 'migrations/007_acquisition', 'migrations/010_crm_foundation', 'migrations/018_azizi_florence_funnel', 'migrations/019_florence_revenue_funnel', 'migrations/022_sales_workflow']) await db.exec((await readFile(`database/${file}.sql`, 'utf8')).split('\\ir')[0]);
   const now = new Date('2027-01-05T03:30:00Z');
   await db.query(`INSERT INTO leads(name,phone,budget,payment_method,purchase_timeline,preferred_contact_method,status,captured_at,next_follow_up_at,meeting_at,is_test) VALUES
     ('Ready','1','2M','Cash','Immediately','Phone call','new','2027-01-04T20:00Z',NULL,NULL,false),
@@ -57,6 +57,13 @@ test('the daily summary lists real work and hides tests', async t => {
     ('Due tomorrow','4',NULL,NULL,NULL,NULL,'contacted','2027-01-01T20:00Z','2027-01-05T21:00Z','2027-01-06T08:00Z',false),
     ('Closed','5',NULL,NULL,NULL,NULL,'booked','2027-01-04T20:00Z','2027-01-04T20:00Z',NULL,false),
     ('Hidden','6',NULL,NULL,NULL,NULL,'new','2027-01-04T20:00Z',NULL,NULL,true)`);
+  await db.query(`INSERT INTO acquisition_events(event_key,visitor_id,event_type,page_url,source,is_test,created_at) SELECT gen_random_uuid(),v::uuid,e,p,s,t,c::timestamptz FROM (VALUES
+    ('00000000-0000-4000-8000-000000000001','page_view','/','organic',false,'2027-01-05T01:00Z'),
+    ('00000000-0000-4000-8000-000000000001','page_view','/projects','internal',false,'2027-01-05T01:01Z'),
+    ('00000000-0000-4000-8000-000000000001','whatsapp','/projects','internal',false,'2027-01-05T01:02Z'),
+    ('00000000-0000-4000-8000-000000000002','page_view','/','direct',false,'2027-01-04T20:00Z'),
+    ('00000000-0000-4000-8000-000000000003','page_view','/','direct',true,'2027-01-05T01:00Z'),
+    ('00000000-0000-4000-8000-000000000004','page_view','/old','direct',false,'2027-01-01T01:00Z')) x(v,e,p,s,t,c)`);
   const { subject, text } = dailySummaryEmail(await loadDailySummary(tag(db), now), now);
   assert.match(subject, /5 January 2027/);
   assert.match(text, /QUALIFIED, CALL FIRST \(1\)\n- Ready/);
@@ -65,6 +72,7 @@ test('the daily summary lists real work and hides tests', async t => {
   assert.match(text, /FOLLOW-UPS DUE \(1\)\n- Due tonight/);
   assert.match(text, /NEXT 48 HOURS \(1\)\n- meeting, 6 Jan.*Due tomorrow/);
   assert.match(text, /booked: 1/);
+  assert.match(text, /Visitors: 2, page views: 3, WhatsApp taps: 1\nMost viewed: \/ \(2\), \/projects \(1\)\nCame from: direct \(1\), organic \(1\)/);
   assert.doesNotMatch(text, /Hidden/);
 });
 
